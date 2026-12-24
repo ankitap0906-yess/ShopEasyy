@@ -46,15 +46,15 @@ const products = [
     },
     {
         id: 6,
-        name: "Skincare Cream",
-        category: "Beauty",
+        name: "UnderEye Cream",
+        category: "Skincare",
         price: 599,
         image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b"
     },
     {
         id: 7,
         name: "Classic Book",
-        category: "Books",
+        category: "Stationary",
         price: 399,
         image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f"
     },
