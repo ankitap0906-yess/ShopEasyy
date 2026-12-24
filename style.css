@@ -546,3 +546,9 @@ footer p {
     font-weight: bold;
     color: #e65320;
 }
+.product-rating {
+color: #f39c12;
+font-size: 14px;
+font-weight: 600;
+margin: 5px 0 12px;
+}

@@ -88,6 +88,9 @@ function displayProducts(items) {
                  alt="${product.name}">
 
             <h3 class="product-name">${product.name}</h3>
+            <p class="product-rating">
+             ⭐ ${product.rating} (${product.reviews} reviews)
+            </p>
 
             <p class="category-name">${product.category}</p>
 
