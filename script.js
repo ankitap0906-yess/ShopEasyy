@@ -3,7 +3,7 @@ let products = [];
 async function loadProducts() {
     try {
         const response = await fetch(
-            "http://localhost:5001/api/products"
+            "https://shopeasyy-backend.onrender.com/api/products"
         );
 
         if (!response.ok) {
