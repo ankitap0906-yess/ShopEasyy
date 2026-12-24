@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEaseyy - Online Shopping</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">Shop<span>Easeyy</span></div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput"
+                placeholder="Search your favourite products...">
+            <button id="searchBtn">Search</button>
+        </div>
+        <button class="auth-button" id="loginButton">
+         Login
+        </button>
+
+        <button class="auth-button signup-button" id="signupButton">
+            Sign Up
+        </button>
+
+        <button class="wishlist-button" id="wishlistButton">
+        ❤️ Wishlist (<span id="wishlistCount">0</span>)
+        </button>
+        <button class="cart-button" id="cartButton">
+            🛒 Cart (<span id="cartCount">0</span>)
+        </button>
+    </header>
+
+    <section class="wishlist-section" id="wishlistSection">
+    <div class="cart-heading">
+        <h2>❤️ My Wishlist</h2>
+        <button id="closeWishlist">✕</button>
+    </div>
+
+    <div class="product-grid" id="wishlistItems"></div>
+</section>
+
+    <nav>
+        <button class="category active" data-category="All">All</button>
+        <button class="category" data-category="Electronics">Electronics</button>
+        <button class="category" data-category="Fashion">Fashion</button>
+        <button class="category" data-category="Home">Home</button>
+        <button class="category" data-category="Skincare">Skincare</button>
+        <button class="category" data-category="Stationary">Stationary</button>
+        <button class="category" data-category="Make-Up">Make-Up</button>
+        <button class="category" data-category="Cloths">Cloths</button>
+    </nav>
+
+    <section class="hero">
+        <div>
+            <p class="tagline">WELCOME TO SHOPEASEYY</p>
+            <h1>Everything you love,<br>all in one place.</h1>
+            <p>Discover amazing products at amazing prices.</p>
+            <a href="#products" class="shop-btn">Shop Now</a>
+        </div>
+    </section>
+
+    <main id="products">
+        <div class="section-heading">
+            <div>
+                <h2>Explore Products</h2>
+                <p>Find your favourite products here.</p>
+            </div>
+            <span id="productCount"></span>
+        </div>
+
+        <div class="product-grid" id="productList"></div>
+    </main>
+
+    <section class="cart-section" id="cartSection">
+        <div class="cart-heading">
+            <h2>Your Shopping Cart</h2>
+            <button id="closeCart">✕</button>
+        </div>
+        <div id="cartItems"></div>
+        <h3 id="cartTotal">Total: ₹0</h3>
+        <button class="checkout-btn" id="checkoutBtn">
+            Proceed to Checkout
+        </button>
+    </section>
+    <section class="auth-section" id="authSection">
+
+    <div class="auth-box">
+
+        <button class="close-auth" id="closeAuth">✕</button>
+
+        <h2 id="authTitle">Login to ShopEase</h2>
+
+        <form id="authForm">
+
+            <div id="nameField" style="display: none;">
+                <label>Full Name</label>
+                <input type="text" id="userName"
+                    placeholder="Enter your name">
+            </div>
+
+            <label>Email Address</label>
+            <input type="email" id="userEmail"
+                placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" id="userPassword"
+                placeholder="Enter your password" required>
+
+            <button type="submit" class="auth-submit" id="authSubmit">
+                Login
+            </button>
+
+        </form>
+
+        <p id="authMessage"></p>
+
+        <p class="switch-auth" id="switchAuth">
+            Don't have an account? <span>Sign Up</span>
+        </p>
+
+    </div>
+
+</section>
+
+    <footer>
+        <h2>ShopEaseyy</h2>
+        <p>Your favourite shopping destination.</p>
+        <p>© 2026 ShopEase. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
