@@ -1,5 +1,34 @@
 let products = [];
-// Load products from Node.js backend
+let cart = [];
+let wishlist = [];
+let selectedProduct = null;
+
+const productList = document.getElementById("productList");
+const searchInput = document.getElementById("searchInput");
+
+// Load saved cart
+try {
+    const savedCart = JSON.parse(localStorage.getItem("shopEaseCart"));
+    if (Array.isArray(savedCart)) {
+        cart = savedCart;
+    }
+} catch (error) {
+    cart = [];
+}
+
+// Load saved wishlist
+try {
+    const savedWishlist = JSON.parse(
+        localStorage.getItem("shopEaseWishlist")
+    );
+    if (Array.isArray(savedWishlist)) {
+        wishlist = savedWishlist;
+    }
+} catch (error) {
+    wishlist = [];
+}
+
+// Load products from backend
 async function loadProducts() {
     try {
         const response = await fetch(
@@ -12,61 +41,30 @@ async function loadProducts() {
 
         products = await response.json();
 
-        // Display products after loading
+        // Keep only valid saved items
+        cart = cart.filter(item =>
+            products.some(product => product.id === item.id) &&
+            Number.isInteger(item.quantity) &&
+            item.quantity > 0
+        );
+
+        wishlist = wishlist.filter(id =>
+            products.some(product => product.id === id)
+        );
+
         displayProducts(products);
-
-        // Refresh wishlist using backend products
         updateWishlist();
-
-        // Refresh cart
         updateCart();
 
-        console.log("ShopEase products loaded successfully!");
+        console.log("ShopEasyy products loaded successfully!");
 
     } catch (error) {
         console.error("Backend connection error:", error);
 
         productList.innerHTML =
-            "<p>Unable to load products. Please start the backend.</p>";
+            "<p>Unable to load products. Please try again later.</p>";
     }
 }
-
-// Load saved cart
-let cart = [];
-
-try {
-    const savedCart = JSON.parse(localStorage.getItem("shopEaseCart"));
-
-    if (Array.isArray(savedCart)) {
-        cart = savedCart.filter(item =>
-            products.some(product => product.id === item.id) &&
-            Number.isInteger(item.quantity) &&
-            item.quantity > 0
-        );
-    }
-} catch (error) {
-    cart = [];
-}
-
-// Load saved wishlist
-let wishlist = [];
-
-try {
-    const savedWishlist = JSON.parse(
-        localStorage.getItem("shopEaseWishlist")
-    );
-
-    if (Array.isArray(savedWishlist)) {
-        wishlist = savedWishlist.filter(id =>
-            products.some(product => product.id === id)
-        );
-    }
-} catch (error) {
-    wishlist = [];
-}
-
-const productList = document.getElementById("productList");
-const searchInput = document.getElementById("searchInput");
 
 // Display products
 function displayProducts(items) {
@@ -85,9 +83,14 @@ function displayProducts(items) {
         card.className = "product-card";
 
         card.innerHTML = `
-            <img src="${product.image}" alt="${product.name}">
-            <h3>${product.name}</h3>
+            <img class="product-image"
+                 src="${product.image}"
+                 alt="${product.name}">
+
+            <h3 class="product-name">${product.name}</h3>
+
             <p class="category-name">${product.category}</p>
+
             <p class="price">₹${product.price}</p>
 
             <button class="wishlist-btn ${wishlist.includes(product.id) ? "saved" : ""}">
@@ -96,6 +99,16 @@ function displayProducts(items) {
 
             <button class="add-btn">Add to Cart</button>
         `;
+
+        // Open product details by clicking image
+        card.querySelector(".product-image").addEventListener("click", () => {
+            showProductDetails(product);
+        });
+
+        // Open product details by clicking name
+        card.querySelector(".product-name").addEventListener("click", () => {
+            showProductDetails(product);
+        });
 
         card.querySelector(".wishlist-btn").addEventListener("click", () => {
             toggleWishlist(product.id);
@@ -109,6 +122,33 @@ function displayProducts(items) {
     });
 }
 
+// Product details
+function showProductDetails(product) {
+    selectedProduct = product;
+
+    document.getElementById("detailImage").src = product.image;
+    document.getElementById("detailName").textContent = product.name;
+    document.getElementById("detailCategory").textContent =
+        product.category;
+    document.getElementById("detailPrice").textContent =
+        `₹${product.price}`;
+
+    document.getElementById("productDetails").style.display = "flex";
+}
+
+// Close product details
+document.getElementById("closeDetails").addEventListener("click", () => {
+    document.getElementById("productDetails").style.display = "none";
+});
+
+// Add product to cart from details
+document.getElementById("detailAddToCart").addEventListener("click", () => {
+    if (selectedProduct) {
+        addToCart(selectedProduct.id);
+        document.getElementById("productDetails").style.display = "none";
+    }
+});
+
 // Add to cart
 function addToCart(id) {
     const existing = cart.find(item => item.id === id);
@@ -117,7 +157,13 @@ function addToCart(id) {
         existing.quantity++;
     } else {
         const product = products.find(item => item.id === id);
-        cart.push({...product, quantity: 1});
+
+        if (!product) return;
+
+        cart.push({
+            ...product,
+            quantity: 1
+        });
     }
 
     updateCart();
@@ -216,14 +262,21 @@ document.getElementById("searchBtn").addEventListener("click", searchProducts);
 // Category filter
 document.querySelectorAll(".category").forEach(button => {
     button.addEventListener("click", () => {
-        document.querySelector(".category.active").classList.remove("active");
+        const active = document.querySelector(".category.active");
+
+        if (active) {
+            active.classList.remove("active");
+        }
+
         button.classList.add("active");
 
         const category = button.dataset.category;
 
         const filtered = category === "All"
             ? products
-            : products.filter(product => product.category === category);
+            : products.filter(product =>
+                product.category === category
+            );
 
         displayProducts(filtered);
     });
@@ -272,6 +325,8 @@ function updateWishlist() {
     wishlist.forEach(id => {
         const product = products.find(item => item.id === id);
 
+        if (!product) return;
+
         const card = document.createElement("div");
         card.className = "product-card";
 
@@ -279,6 +334,7 @@ function updateWishlist() {
             <img src="${product.image}" alt="${product.name}">
             <h3>${product.name}</h3>
             <p class="price">₹${product.price}</p>
+
             <button class="add-btn">Add to Cart</button>
             <button class="remove-btn">Remove from Wishlist</button>
         `;
@@ -306,7 +362,7 @@ document.getElementById("closeWishlist").addEventListener("click", () => {
     document.getElementById("wishlistSection").style.display = "none";
 });
 
-// Checkout
+// Checkout demo
 document.getElementById("checkoutBtn").addEventListener("click", () => {
     if (cart.length === 0) {
         alert("Your cart is empty!");
@@ -314,7 +370,8 @@ document.getElementById("checkoutBtn").addEventListener("click", () => {
         alert("Your cart is ready! Checkout functionality will be added next.");
     }
 });
-// Login and Signup
+
+// Login and Signup demo
 let isSignup = false;
 
 const authSection = document.getElementById("authSection");
@@ -326,7 +383,7 @@ function openAuth(signup) {
     authSection.style.display = "flex";
 
     document.getElementById("authTitle").textContent =
-        signup ? "Create Account" : "Login to ShopEase";
+        signup ? "Create Account" : "Login to ShopEasy";
 
     document.getElementById("authSubmit").textContent =
         signup ? "Sign Up" : "Login";
@@ -386,7 +443,7 @@ authForm.addEventListener("submit", function(event) {
     }
 });
 
-// Initial display
+// Initial loading
 updateCart();
 updateWishlist();
 loadProducts();
