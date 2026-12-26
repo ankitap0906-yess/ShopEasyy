@@ -214,13 +214,37 @@ function removeProduct(id) {
     updateCart();
 }
 
-// Update cart
 function updateCart() {
     const cartItems = document.getElementById("cartItems");
     cartItems.innerHTML = "";
 
     let total = 0;
     let count = 0;
+    if (cart.length === 0) {
+    cartItems.innerHTML = `
+        <p class="empty-cart">
+            🛒 Your cart is empty!
+            <br>
+            Start shopping and add your favourite products.
+        </p>
+    `;
+
+    document.getElementById("cartCount").textContent = 0;
+    document.getElementById("cartTotal").textContent = "Total: ₹0";
+
+    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
+    return;
+}
+document.getElementById("clearCartBtn").addEventListener("click", () => {
+    if (cart.length === 0) {
+        alert("Your cart is already empty!");
+        return;
+    }
+
+    cart = [];
+    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
+    updateCart();
+});
 
     cart.forEach(item => {
         total += item.price * item.quantity;

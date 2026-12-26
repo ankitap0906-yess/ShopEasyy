@@ -591,3 +591,29 @@ margin: 5px 0 12px;
     background: #C7834D;
     transform: translateY(-2px);
 }
+.empty-cart {
+    text-align: center;
+    padding: 30px 15px;
+    margin: 20px auto;
+    color: #8B6548;
+    background: #FFF5EC;
+    border: 1px dashed #D99A63;
+    border-radius: 12px;
+    font-size: 16px;
+    line-height: 1.8;
+    font-weight: 500;
+}.clear-cart-btn {
+    background: #ff8c00;
+    color: black;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 10px 0;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.clear-cart-btn:hover {
+    background: #e67600;
+}
