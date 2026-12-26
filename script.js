@@ -372,10 +372,10 @@ const userPassword = document.getElementById("userPassword");
 togglePassword.addEventListener("click", () => {
     if (userPassword.type === "password") {
         userPassword.type = "text";
-        togglePassword.textContent = "Hide Password";
+       togglePassword.textContent = "🙈 Hide Password";
     } else {
         userPassword.type = "password";
-        togglePassword.textContent = "Show Password";
+        togglePassword.textContent = "👁 Show Password";
     }
 });
 
