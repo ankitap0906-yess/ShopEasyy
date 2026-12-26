@@ -69,11 +69,21 @@
             </div>
             <span id="productCount"></span>
         </div>
+        
+    <div class="sorting-box">
+    <select id="sortProducts">
+        <option value="">Sort Products</option>
+        <option value="low-high">Price: Low to High</option>
+        <option value="high-low">Price: High to Low</option>
+        <option value="rating">Rating: Highest First</option>
+        <option value="name">Name: A to Z</option>
+    </select>
+    </div>
 
-        <div class="product-grid" id="productList"></div>
-    </main>
 
-<div id="productDetails" class="details-section">
+    <div class="product-grid" id="productList"></div>
+   </main>   
+    <div id="productDetails" class="details-section">
     <div class="details-box">
         <button id="closeDetails">✖</button>
         <img id="detailImage" src="" alt="Product">

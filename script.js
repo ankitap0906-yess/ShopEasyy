@@ -5,25 +5,22 @@ let selectedProduct = null;
 
 const productList = document.getElementById("productList");
 const searchInput = document.getElementById("searchInput");
+const sortProducts = document.getElementById("sortProducts");
+
+let selectedCategory = "All";
 
 // Load saved cart
 try {
     const savedCart = JSON.parse(localStorage.getItem("shopEaseCart"));
-    if (Array.isArray(savedCart)) {
-        cart = savedCart;
-    }
+    if (Array.isArray(savedCart)) cart = savedCart;
 } catch (error) {
     cart = [];
 }
 
 // Load saved wishlist
 try {
-    const savedWishlist = JSON.parse(
-        localStorage.getItem("shopEaseWishlist")
-    );
-    if (Array.isArray(savedWishlist)) {
-        wishlist = savedWishlist;
-    }
+    const savedWishlist = JSON.parse(localStorage.getItem("shopEaseWishlist"));
+    if (Array.isArray(savedWishlist)) wishlist = savedWishlist;
 } catch (error) {
     wishlist = [];
 }
@@ -35,13 +32,10 @@ async function loadProducts() {
             "https://shopeasyy-backend.onrender.com/api/products"
         );
 
-        if (!response.ok) {
-            throw new Error("Failed to load products");
-        }
+        if (!response.ok) throw new Error("Failed to load products");
 
         products = await response.json();
 
-        // Keep only valid saved items
         cart = cart.filter(item =>
             products.some(product => product.id === item.id) &&
             Number.isInteger(item.quantity) &&
@@ -52,7 +46,7 @@ async function loadProducts() {
             products.some(product => product.id === id)
         );
 
-        displayProducts(products);
+        displayFilteredProducts();
         updateWishlist();
         updateCart();
 
@@ -60,10 +54,50 @@ async function loadProducts() {
 
     } catch (error) {
         console.error("Backend connection error:", error);
-
         productList.innerHTML =
             "<p>Unable to load products. Please try again later.</p>";
     }
+}
+
+// Filter and sort products
+function displayFilteredProducts() {
+    const searchValue = searchInput.value.toLowerCase();
+
+    let filtered = products.filter(product => {
+        const matchesSearch =
+            product.name.toLowerCase().includes(searchValue) ||
+            product.category.toLowerCase().includes(searchValue);
+
+        const matchesCategory =
+            selectedCategory === "All" ||
+            product.category === selectedCategory;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    const sortValue = sortProducts.value;
+
+    if (sortValue === "low-high") {
+        filtered.sort((a, b) => Number(a.price) - Number(b.price));
+    }
+
+    else if (sortValue === "high-low") {
+        filtered.sort((a, b) => Number(b.price) - Number(a.price));
+    }
+
+    else if (sortValue === "rating") {
+        filtered.sort((a, b) =>
+            Number(b.rating || 0) - Number(a.rating || 0)
+        );
+    }
+
+    else if (sortValue === "name") {
+        filtered.sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+    }
+
+    displayProducts(filtered);
 }
 
 // Display products
@@ -88,12 +122,12 @@ function displayProducts(items) {
                  alt="${product.name}">
 
             <h3 class="product-name">${product.name}</h3>
+
             <p class="product-rating">
-             ⭐ ${product.rating} (${product.reviews} reviews)
+                ⭐ ${product.rating ?? "N/A"} (${product.reviews ?? 0} reviews)
             </p>
 
             <p class="category-name">${product.category}</p>
-
             <p class="price">₹${product.price}</p>
 
             <button class="wishlist-btn ${wishlist.includes(product.id) ? "saved" : ""}">
@@ -103,12 +137,10 @@ function displayProducts(items) {
             <button class="add-btn">Add to Cart</button>
         `;
 
-        // Open product details by clicking image
         card.querySelector(".product-image").addEventListener("click", () => {
             showProductDetails(product);
         });
 
-        // Open product details by clicking name
         card.querySelector(".product-name").addEventListener("click", () => {
             showProductDetails(product);
         });
@@ -131,20 +163,16 @@ function showProductDetails(product) {
 
     document.getElementById("detailImage").src = product.image;
     document.getElementById("detailName").textContent = product.name;
-    document.getElementById("detailCategory").textContent =
-        product.category;
-    document.getElementById("detailPrice").textContent =
-        `₹${product.price}`;
+    document.getElementById("detailCategory").textContent = product.category;
+    document.getElementById("detailPrice").textContent = `₹${product.price}`;
 
     document.getElementById("productDetails").style.display = "flex";
 }
 
-// Close product details
 document.getElementById("closeDetails").addEventListener("click", () => {
     document.getElementById("productDetails").style.display = "none";
 });
 
-// Add product to cart from details
 document.getElementById("detailAddToCart").addEventListener("click", () => {
     if (selectedProduct) {
         addToCart(selectedProduct.id);
@@ -160,22 +188,16 @@ function addToCart(id) {
         existing.quantity++;
     } else {
         const product = products.find(item => item.id === id);
-
         if (!product) return;
 
-        cart.push({
-            ...product,
-            quantity: 1
-        });
+        cart.push({ ...product, quantity: 1 });
     }
 
     updateCart();
 }
 
-// Change quantity
 function changeQuantity(id, amount) {
     const item = cart.find(product => product.id === id);
-
     if (!item) return;
 
     item.quantity += amount;
@@ -187,13 +209,12 @@ function changeQuantity(id, amount) {
     updateCart();
 }
 
-// Remove product from cart
 function removeProduct(id) {
     cart = cart.filter(item => item.id !== id);
     updateCart();
 }
 
-// Update shopping cart
+// Update cart
 function updateCart() {
     const cartItems = document.getElementById("cartItems");
     cartItems.innerHTML = "";
@@ -212,30 +233,19 @@ function updateCart() {
             <div>
                 <strong>${item.name}</strong>
                 <p>₹${item.price}</p>
-
                 <div class="quantity-controls">
                     <button class="minus-btn">−</button>
                     <span>${item.quantity}</span>
                     <button class="plus-btn">+</button>
                 </div>
-
                 <p>Subtotal: ₹${item.price * item.quantity}</p>
             </div>
-
             <button class="remove-btn">Remove</button>
         `;
 
-        div.querySelector(".minus-btn").addEventListener("click", () => {
-            changeQuantity(item.id, -1);
-        });
-
-        div.querySelector(".plus-btn").addEventListener("click", () => {
-            changeQuantity(item.id, 1);
-        });
-
-        div.querySelector(".remove-btn").addEventListener("click", () => {
-            removeProduct(item.id);
-        });
+        div.querySelector(".minus-btn").addEventListener("click", () => changeQuantity(item.id, -1));
+        div.querySelector(".plus-btn").addEventListener("click", () => changeQuantity(item.id, 1));
+        div.querySelector(".remove-btn").addEventListener("click", () => removeProduct(item.id));
 
         cartItems.appendChild(div);
     });
@@ -248,54 +258,40 @@ function updateCart() {
 
 // Search products
 function searchProducts() {
-    const value = searchInput.value.toLowerCase();
-
-    const filtered = products.filter(product =>
-        product.name.toLowerCase().includes(value) ||
-        product.category.toLowerCase().includes(value)
-    );
-
-    displayProducts(filtered);
+    displayFilteredProducts();
 }
 
 searchInput.addEventListener("input", searchProducts);
 
 document.getElementById("searchBtn").addEventListener("click", searchProducts);
 
+// Sorting
+sortProducts.addEventListener("change", displayFilteredProducts);
+
 // Category filter
 document.querySelectorAll(".category").forEach(button => {
     button.addEventListener("click", () => {
         const active = document.querySelector(".category.active");
 
-        if (active) {
-            active.classList.remove("active");
-        }
+        if (active) active.classList.remove("active");
 
         button.classList.add("active");
+        selectedCategory = button.dataset.category;
 
-        const category = button.dataset.category;
-
-        const filtered = category === "All"
-            ? products
-            : products.filter(product =>
-                product.category === category
-            );
-
-        displayProducts(filtered);
+        displayFilteredProducts();
     });
 });
 
-// Open cart
+// Open and close cart
 document.getElementById("cartButton").addEventListener("click", () => {
     document.getElementById("cartSection").style.display = "block";
 });
 
-// Close cart
 document.getElementById("closeCart").addEventListener("click", () => {
     document.getElementById("cartSection").style.display = "none";
 });
 
-// Wishlist functionality
+// Wishlist
 function toggleWishlist(id) {
     if (wishlist.includes(id)) {
         wishlist = wishlist.filter(item => item !== id);
@@ -303,19 +299,14 @@ function toggleWishlist(id) {
         wishlist.push(id);
     }
 
-    localStorage.setItem(
-        "shopEaseWishlist",
-        JSON.stringify(wishlist)
-    );
+    localStorage.setItem("shopEaseWishlist", JSON.stringify(wishlist));
 
     updateWishlist();
-    searchProducts();
+    displayFilteredProducts();
 }
 
-// Display wishlist
 function updateWishlist() {
-    document.getElementById("wishlistCount").textContent =
-        wishlist.length;
+    document.getElementById("wishlistCount").textContent = wishlist.length;
 
     const wishlistItems = document.getElementById("wishlistItems");
     wishlistItems.innerHTML = "";
@@ -327,7 +318,6 @@ function updateWishlist() {
 
     wishlist.forEach(id => {
         const product = products.find(item => item.id === id);
-
         if (!product) return;
 
         const card = document.createElement("div");
@@ -337,7 +327,6 @@ function updateWishlist() {
             <img src="${product.image}" alt="${product.name}">
             <h3>${product.name}</h3>
             <p class="price">₹${product.price}</p>
-
             <button class="add-btn">Add to Cart</button>
             <button class="remove-btn">Remove from Wishlist</button>
         `;
@@ -354,13 +343,11 @@ function updateWishlist() {
     });
 }
 
-// Open wishlist
 document.getElementById("wishlistButton").addEventListener("click", () => {
     document.getElementById("wishlistSection").style.display = "block";
     updateWishlist();
 });
 
-// Close wishlist
 document.getElementById("closeWishlist").addEventListener("click", () => {
     document.getElementById("wishlistSection").style.display = "none";
 });
@@ -402,17 +389,11 @@ function openAuth(signup) {
         : 'Don\'t have an account? <span>Sign Up</span>';
 
     document.getElementById("authMessage").textContent = "";
-
     authForm.reset();
 }
 
-document.getElementById("loginButton").addEventListener("click", () => {
-    openAuth(false);
-});
-
-document.getElementById("signupButton").addEventListener("click", () => {
-    openAuth(true);
-});
+document.getElementById("loginButton").addEventListener("click", () => openAuth(false));
+document.getElementById("signupButton").addEventListener("click", () => openAuth(true));
 
 document.getElementById("closeAuth").addEventListener("click", () => {
     authSection.style.display = "none";
@@ -439,7 +420,6 @@ authForm.addEventListener("submit", function(event) {
 
         message.textContent =
             "Signup form completed! Backend registration will be added next.";
-
     } else {
         message.textContent =
             "Login form completed! Backend authentication will be added next.";
