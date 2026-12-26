@@ -774,3 +774,20 @@ footer p {
     footer {
         padding: 25px 15px;
     }
+    header {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.auth-button,
+.signup-button,
+.wishlist-btn,
+#cartButton {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    padding: 8px 3px;
+    margin: 2px;
+    font-size: 11px;
+    white-space: nowrap;
+}
