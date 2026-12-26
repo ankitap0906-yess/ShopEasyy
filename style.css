@@ -782,3 +782,11 @@ footer p {
         padding: 25px 15px;
     }
 }
+@media (max-width: 550px) {
+    .auth-button,
+    .wishlist-button {
+        background: #ff9f43;
+        color: #172337;
+        border: none;
+    }
+}
