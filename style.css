@@ -879,3 +879,52 @@ footer p {
     background: #ff9f43;
     color: #172337;
 }
+/* Product Section Buttons */
+
+.product-card .add-btn,
+.product-card .wishlist-btn,
+.product-card .details-btn {
+    display: block;
+    width: 100%;
+    padding: 11px 8px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+/* Add to Cart */
+
+.product-card .add-btn {
+    background: #ff9900;
+    color: white;
+}
+
+.product-card .add-btn:hover {
+    background: #e68a00;
+}
+
+/* Wishlist */
+
+.product-card .wishlist-btn {
+    background: #172337;
+    color: white;
+}
+
+.product-card .wishlist-btn:hover {
+    background: #304563;
+}
+
+/* View Details */
+
+.product-card .details-btn {
+    background: #2874f0;
+    color: white;
+}
+
+.product-card .details-btn:hover {
+    background: #1558c0;
+}

@@ -1,119 +1,109 @@
-let products = [];
-let cart = [];
-let wishlist = [];
-let selectedProduct = null;
+const API_URL = "https://shopeasyy-backend.onrender.com";
 
-const productList = document.getElementById("productList");
-const searchInput = document.getElementById("searchInput");
-const sortProducts = document.getElementById("sortProducts");
+let products = [];
+let cart = JSON.parse(localStorage.getItem("shopEaseCart")) || [];
+let wishlist = JSON.parse(localStorage.getItem("shopEaseWishlist")) || [];
 
 let selectedCategory = "All";
+let selectedSort = "";
+let authMode = "login";
 
-// Load saved cart
-try {
-    const savedCart = JSON.parse(localStorage.getItem("shopEaseCart"));
-    if (Array.isArray(savedCart)) cart = savedCart;
-} catch (error) {
-    cart = [];
-}
+// ===============================
+// LOAD PRODUCTS
+// ===============================
 
-// Load saved wishlist
-try {
-    const savedWishlist = JSON.parse(localStorage.getItem("shopEaseWishlist"));
-    if (Array.isArray(savedWishlist)) wishlist = savedWishlist;
-} catch (error) {
-    wishlist = [];
-}
-
-// Load products from backend
 async function loadProducts() {
+    const productList = document.getElementById("productList");
+
+    productList.innerHTML = "<p>Loading products...</p>";
+
     try {
-        const response = await fetch(
-            "https://shopeasyy-backend.onrender.com/api/products"
-        );
+        const response = await fetch(`${API_URL}/api/products`);
 
-        if (!response.ok) throw new Error("Failed to load products");
+        if (!response.ok) {
+            throw new Error("Unable to load products");
+        }
 
-        products = await response.json();
+        const data = await response.json();
 
-        cart = cart.filter(item =>
-            products.some(product => product.id === item.id) &&
-            Number.isInteger(item.quantity) &&
-            item.quantity > 0
-        );
+        if (!Array.isArray(data)) {
+            throw new Error("Invalid product data received");
+        }
 
-        wishlist = wishlist.filter(id =>
-            products.some(product => product.id === id)
-        );
+        products = data;
 
-        displayFilteredProducts();
-        updateWishlist();
-        updateCart();
-
-        console.log("ShopEasyy products loaded successfully!");
+        displayProducts();
+        displayWishlist();
 
     } catch (error) {
-        console.error("Backend connection error:", error);
+        console.error("Product Error:", error);
+
         productList.innerHTML =
-            "<p>Unable to load products. Please try again later.</p>";
+            "<p>Unable to load products. Please refresh the page.</p>";
     }
 }
 
-// Filter and sort products
-function displayFilteredProducts() {
-    const searchValue = searchInput.value.toLowerCase();
+// ===============================
+// DISPLAY PRODUCTS
+// ===============================
 
-    let filtered = products.filter(product => {
+function displayProducts() {
+    const productList = document.getElementById("productList");
+    const productCount = document.getElementById("productCount");
+
+    const searchText =
+        document.getElementById("searchInput").value.toLowerCase().trim();
+
+    let filteredProducts = products.filter(product => {
+
         const matchesSearch =
-            product.name.toLowerCase().includes(searchValue) ||
-            product.category.toLowerCase().includes(searchValue);
+            product.name.toLowerCase().includes(searchText) ||
+            String(product.category || "").toLowerCase().includes(searchText);
 
         const matchesCategory =
             selectedCategory === "All" ||
-            product.category === selectedCategory;
+            String(product.category || "").toLowerCase() ===
+            selectedCategory.toLowerCase();
 
         return matchesSearch && matchesCategory;
     });
 
-    const sortValue = sortProducts.value;
+    // Sorting
 
-    if (sortValue === "low-high") {
-        filtered.sort((a, b) => Number(a.price) - Number(b.price));
+    if (selectedSort === "low-high") {
+        filteredProducts.sort((a, b) => a.price - b.price);
     }
 
-    else if (sortValue === "high-low") {
-        filtered.sort((a, b) => Number(b.price) - Number(a.price));
+    else if (selectedSort === "high-low") {
+        filteredProducts.sort((a, b) => b.price - a.price);
     }
 
-    else if (sortValue === "rating") {
-        filtered.sort((a, b) =>
-            Number(b.rating || 0) - Number(a.rating || 0)
+    else if (selectedSort === "rating") {
+        filteredProducts.sort(
+            (a, b) => (b.rating || 0) - (a.rating || 0)
         );
     }
 
-    else if (sortValue === "name") {
-        filtered.sort((a, b) =>
+    else if (selectedSort === "name") {
+        filteredProducts.sort((a, b) =>
             a.name.localeCompare(b.name)
         );
     }
 
-    displayProducts(filtered);
-}
-
-// Display products
-function displayProducts(items) {
     productList.innerHTML = "";
 
-    document.getElementById("productCount").textContent =
-        `${items.length} products`;
+    productCount.textContent =
+        `${filteredProducts.length} Products`;
 
-    if (items.length === 0) {
-        productList.innerHTML = "<p>No products found.</p>";
+    if (filteredProducts.length === 0) {
+        productList.innerHTML = "<p>No products found!</p>";
         return;
     }
 
-    items.forEach(product => {
+    filteredProducts.forEach(product => {
+
         const card = document.createElement("div");
+
         card.className = "product-card";
 
         card.innerHTML = `
@@ -123,430 +113,531 @@ function displayProducts(items) {
 
             <h3 class="product-name">${product.name}</h3>
 
-            <p class="product-rating">
-                ⭐ ${product.rating ?? "N/A"} (${product.reviews ?? 0} reviews)
-            </p>
+            <p>${product.category || ""}</p>
 
-            <p class="category-name">${product.category}</p>
             <p class="price">₹${product.price}</p>
 
-            <button class="wishlist-btn ${wishlist.includes(product.id) ? "saved" : ""}">
-                ${wishlist.includes(product.id) ? "❤️ Saved" : "♡ Add to Wishlist"}
-            </button>
+            <div class="product-rating">
+                ⭐ ${product.rating || 0}
+                (${product.reviews || 0} reviews)
+            </div>
 
             <button class="add-btn">Add to Cart</button>
+
+            <button class="wishlist-btn">♡ Wishlist</button>
+
+            <button class="details-btn">View Details</button>
         `;
-
-        card.querySelector(".product-image").addEventListener("click", () => {
-            showProductDetails(product);
-        });
-
-        card.querySelector(".product-name").addEventListener("click", () => {
-            showProductDetails(product);
-        });
-
-        card.querySelector(".wishlist-btn").addEventListener("click", () => {
-            toggleWishlist(product.id);
-        });
 
         card.querySelector(".add-btn").addEventListener("click", () => {
             addToCart(product.id);
+        });
+
+        card.querySelector(".wishlist-btn").addEventListener("click", () => {
+            addToWishlist(product.id);
+        });
+
+        card.querySelector(".details-btn").addEventListener("click", () => {
+            showProductDetails(product.id);
+        });
+
+        card.querySelector(".product-image").addEventListener("click", () => {
+            showProductDetails(product.id);
+        });
+
+        card.querySelector(".product-name").addEventListener("click", () => {
+            showProductDetails(product.id);
         });
 
         productList.appendChild(card);
     });
 }
 
-// Product details
-function showProductDetails(product) {
-    selectedProduct = product;
+// ===============================
+// SEARCH
+// ===============================
 
-    document.getElementById("detailImage").src = product.image;
-    document.getElementById("detailName").textContent = product.name;
-    document.getElementById("detailCategory").textContent = product.category;
-    document.getElementById("detailPrice").textContent = `₹${product.price}`;
-
-    document.getElementById("productDetails").style.display = "flex";
-}
-
-document.getElementById("closeDetails").addEventListener("click", () => {
-    document.getElementById("productDetails").style.display = "none";
+document.getElementById("searchInput").addEventListener("input", () => {
+    displayProducts();
 });
 
-document.getElementById("detailAddToCart").addEventListener("click", () => {
-    if (selectedProduct) {
-        addToCart(selectedProduct.id);
-        document.getElementById("productDetails").style.display = "none";
-    }
+document.getElementById("searchBtn").addEventListener("click", () => {
+    displayProducts();
 });
 
-// Add to cart
+// ===============================
+// CATEGORY FILTER
+// ===============================
+
+document.querySelectorAll("nav .category").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        selectedCategory = button.dataset.category;
+
+        document.querySelectorAll("nav .category").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        displayProducts();
+    });
+});
+
+// ===============================
+// SORT PRODUCTS
+// ===============================
+
+document.getElementById("sortProducts").addEventListener("change", event => {
+
+    selectedSort = event.target.value;
+
+    displayProducts();
+});
+
+// ===============================
+// ADD TO CART
+// ===============================
+
 function addToCart(id) {
-    const existing = cart.find(item => item.id === id);
 
-    if (existing) {
-        existing.quantity++;
+    const product = products.find(item => Number(item.id) === Number(id));
+
+    if (!product) return;
+
+    const existingItem = cart.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if (existingItem) {
+
+        existingItem.quantity++;
+
     } else {
-        const product = products.find(item => item.id === id);
-        if (!product) return;
 
-        cart.push({ ...product, quantity: 1 });
+        cart.push({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            quantity: 1
+        });
     }
 
     updateCart();
+
+    alert("Product added to cart!");
 }
 
+// ===============================
+// UPDATE CART
+// ===============================
+
+function updateCart() {
+
+    const cartItems = document.getElementById("cartItems");
+    const cartCount = document.getElementById("cartCount");
+    const cartTotal = document.getElementById("cartTotal");
+
+    cartItems.innerHTML = "";
+
+    let total = 0;
+    let count = 0;
+
+    if (cart.length === 0) {
+        cartItems.innerHTML = "<p>Your cart is empty!</p>";
+    }
+
+    cart.forEach(item => {
+
+        total += item.price * item.quantity;
+        count += item.quantity;
+
+        const div = document.createElement("div");
+
+        div.className = "cart-item";
+
+        div.innerHTML = `
+            <h3>${item.name}</h3>
+
+            <p>Price: ₹${item.price}</p>
+
+            <div class="quantity-controls">
+                <button class="decrease-btn">-</button>
+
+                <span>${item.quantity}</span>
+
+                <button class="increase-btn">+</button>
+            </div>
+
+            <p>Subtotal: ₹${item.price * item.quantity}</p>
+
+            <button class="remove-btn">Remove</button>
+        `;
+
+        div.querySelector(".increase-btn").addEventListener("click", () => {
+            changeQuantity(item.id, 1);
+        });
+
+        div.querySelector(".decrease-btn").addEventListener("click", () => {
+            changeQuantity(item.id, -1);
+        });
+
+        div.querySelector(".remove-btn").addEventListener("click", () => {
+            removeFromCart(item.id);
+        });
+
+        cartItems.appendChild(div);
+    });
+
+    cartCount.textContent = count;
+
+    cartTotal.textContent = `Total: ₹${total}`;
+
+    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
+}
+
+// ===============================
+// CHANGE QUANTITY
+// ===============================
+
 function changeQuantity(id, amount) {
-    const item = cart.find(product => product.id === id);
+
+    const item = cart.find(
+        product => Number(product.id) === Number(id)
+    );
+
     if (!item) return;
 
     item.quantity += amount;
 
     if (item.quantity <= 0) {
-        cart = cart.filter(product => product.id !== id);
+        cart = cart.filter(
+            product => Number(product.id) !== Number(id)
+        );
     }
 
     updateCart();
 }
 
-function removeProduct(id) {
-    cart = cart.filter(item => item.id !== id);
+// ===============================
+// REMOVE FROM CART
+// ===============================
+
+function removeFromCart(id) {
+
+    cart = cart.filter(
+        item => Number(item.id) !== Number(id)
+    );
+
     updateCart();
 }
 
-function updateCart() {
-    const cartItems = document.getElementById("cartItems");
-    cartItems.innerHTML = "";
+// ===============================
+// CLEAR CART
+// ===============================
 
-    let total = 0;
-    let count = 0;
-    if (cart.length === 0) {
-    cartItems.innerHTML = `
-        <p class="empty-cart">
-            🛒 Your cart is empty!
-            <br>
-            Start shopping and add your favourite products.
-        </p>
-    `;
-
-    document.getElementById("cartCount").textContent = 0;
-    document.getElementById("cartTotal").textContent = "Total: ₹0";
-
-    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
-    return;
-}
-
-    cart.forEach(item => {
-        total += item.price * item.quantity;
-        count += item.quantity;
-
-        const div = document.createElement("div");
-        div.className = "cart-item";
-
-        div.innerHTML = `
-            <div>
-                <strong>${item.name}</strong>
-                <p>₹${item.price}</p>
-                <div class="quantity-controls">
-                    <button class="minus-btn">−</button>
-                    <span>${item.quantity}</span>
-                    <button class="plus-btn">+</button>
-                </div>
-                <p>Subtotal: ₹${item.price * item.quantity}</p>
-            </div>
-            <button class="remove-btn">Remove</button>
-        `;
-
-        div.querySelector(".minus-btn").addEventListener("click", () => changeQuantity(item.id, -1));
-        div.querySelector(".plus-btn").addEventListener("click", () => changeQuantity(item.id, 1));
-        div.querySelector(".remove-btn").addEventListener("click", () => removeProduct(item.id));
-
-        cartItems.appendChild(div);
-    });
-
-    document.getElementById("cartCount").textContent = count;
-    document.getElementById("cartTotal").textContent = `Total: ₹${total}`;
-
-    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
-}
-// Clear Cart
 document.getElementById("clearCartBtn").addEventListener("click", () => {
+
     if (cart.length === 0) {
         alert("Your cart is already empty!");
         return;
     }
 
     cart = [];
-    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
+
     updateCart();
 });
 
-// Search products
-function searchProducts() {
-    displayFilteredProducts();
-}
+// OPEN CART
 
-searchInput.addEventListener("input", searchProducts);
-
-document.getElementById("searchBtn").addEventListener("click", searchProducts);
-
-// Sorting
-sortProducts.addEventListener("change", displayFilteredProducts);
-
-// Category filter
-document.querySelectorAll(".category").forEach(button => {
-    button.addEventListener("click", () => {
-        const active = document.querySelector(".category.active");
-
-        if (active) active.classList.remove("active");
-
-        button.classList.add("active");
-        selectedCategory = button.dataset.category;
-
-        displayFilteredProducts();
-    });
-});
-
-// Open and close cart
 document.getElementById("cartButton").addEventListener("click", () => {
+
     document.getElementById("cartSection").style.display = "block";
 });
 
+// CLOSE CART
+
 document.getElementById("closeCart").addEventListener("click", () => {
+
     document.getElementById("cartSection").style.display = "none";
 });
-// My Orders
-document.getElementById("ordersButton").addEventListener("click", () => {
-    document.getElementById("ordersSection").style.display = "block";
-    loadOrders();
-});
 
-document.getElementById("closeOrders").addEventListener("click", () => {
-    document.getElementById("ordersSection").style.display = "none";
-});
+// ===============================
+// WISHLIST
+// ===============================
 
-// Load orders from backend
-async function loadOrders() {
-    const ordersList = document.getElementById("ordersList");
+function addToWishlist(id) {
 
-    ordersList.innerHTML = "<p>Loading orders...</p>";
+    const alreadyAdded = wishlist.some(
+        item => Number(item) === Number(id)
+    );
 
-    try {
-        const response = await fetch(
-            "https://shopeasyy-backend.onrender.com/api/orders"
-        );
-
-        if (!response.ok) {
-            throw new Error("Failed to load orders.");
-        }
-
-        const orders = await response.json();
-
-        if (orders.length === 0) {
-            ordersList.innerHTML = "<p>You have no orders yet!</p>";
-            return;
-        }
-
-        ordersList.innerHTML = "";
-
-        orders.forEach(order => {
-            const orderCard = document.createElement("div");
-            orderCard.className = "order-card";
-
-            const orderDate = new Date(order.orderDate).toLocaleString();
-
-           orderCard.innerHTML = `
-    <h3>Order #${order.orderId}</h3>
-
-    <button class="view-order-btn" data-id="${order.orderId}">
-        View Details
-    </button>
-
-    <p><strong>Date:</strong> ${orderDate}</p>
-
-    <p class="order-status">
-        <strong>Order Status:</strong>
-        <span>${order.status}</span>
-    </p>
-
-    <div class="order-products"></div>
-
-    <h4>Total: ₹${order.total}</h4>
-
-    <label>Update Status:</label>
-    <select class="status-select">
-        <option value="Processing">Processing</option>
-        <option value="Shipped">Shipped</option>
-        <option value="Delivered">Delivered</option>
-    </select>
-
-    <button class="update-status-btn">
-        Update Status
-    </button>
-`;
-// View individual order details
-const viewButton = orderCard.querySelector(".view-order-btn");
-
-viewButton.addEventListener("click", async () => {
-    try {
-        const response = await fetch(
-            `https://shopeasyy-backend.onrender.com/api/orders/${order.orderId}`
-        );
-
-        if (!response.ok) {
-            throw new Error("Order details not found.");
-        }
-
-        const data = await response.json();
-
-        const details = data.items.map(item =>
-            `${item.name} × ${item.quantity} = ₹${item.price * item.quantity}`
-        ).join("\n");
-
-        alert(
-            `Order #${data.orderId}\n\n` +
-            `Products:\n${details}\n\n` +
-            `Total: ₹${data.total}\n` +
-            `Status: ${data.status}\n` +
-            `Date: ${new Date(data.orderDate).toLocaleString()}`
-        );
-
-         } catch (error) {
-        alert(error.message);
-         }
-        });
-            const productsContainer =
-                orderCard.querySelector(".order-products");
-                // Update Order Status
-const statusSelect = orderCard.querySelector(".status-select");
-const updateStatusBtn = orderCard.querySelector(".update-status-btn");
-
-// Show current status
-statusSelect.value = order.status;
-
-updateStatusBtn.addEventListener("click", async () => {
-    try {
-        const response = await fetch(
-            `https://shopeasyy-backend.onrender.com/api/orders/${order.orderId}/status`,
-            {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    status: statusSelect.value
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || "Status update failed.");
-        }
-
-        alert("Order status updated successfully!");
-
-        loadOrders();
-
-    } catch (error) {
-        alert(error.message);
-    }
-});
-
-            order.items.forEach(item => {
-                const productRow = document.createElement("p");
-
-                productRow.textContent =
-                    `${item.name} × ${item.quantity} — ₹${item.price * item.quantity}`;
-
-                productsContainer.appendChild(productRow);
-            });
-
-            ordersList.appendChild(orderCard);
-        });
-
-    } catch (error) {
-        ordersList.innerHTML =
-            "<p>Unable to load orders. Please try again.</p>";
-
-        console.error(error);
-    }
-}
-
-// Wishlist
-function toggleWishlist(id) {
-    if (wishlist.includes(id)) {
-        wishlist = wishlist.filter(item => item !== id);
-    } else {
-        wishlist.push(id);
-    }
-
-    localStorage.setItem("shopEaseWishlist", JSON.stringify(wishlist));
-
-    updateWishlist();
-    displayFilteredProducts();
-}
-
-function updateWishlist() {
-    document.getElementById("wishlistCount").textContent = wishlist.length;
-
-    const wishlistItems = document.getElementById("wishlistItems");
-    wishlistItems.innerHTML = "";
-
-    if (wishlist.length === 0) {
-        wishlistItems.innerHTML = "<p>Your wishlist is empty!</p>";
+    if (alreadyAdded) {
+        alert("Already added to wishlist!");
         return;
     }
 
+    wishlist.push(id);
+
+    localStorage.setItem(
+        "shopEaseWishlist",
+        JSON.stringify(wishlist)
+    );
+
+    displayWishlist();
+
+    alert("Added to wishlist!");
+}
+
+// DISPLAY WISHLIST
+
+function displayWishlist() {
+
+    const wishlistItems = document.getElementById("wishlistItems");
+    const wishlistCount = document.getElementById("wishlistCount");
+
+    wishlistItems.innerHTML = "";
+
+    wishlistCount.textContent = wishlist.length;
+
     wishlist.forEach(id => {
-        const product = products.find(item => item.id === id);
+
+        const product = products.find(
+            item => Number(item.id) === Number(id)
+        );
+
         if (!product) return;
 
-        const card = document.createElement("div");
-        card.className = "product-card";
+        const div = document.createElement("div");
 
-        card.innerHTML = `
+        div.className = "product-card";
+
+        div.innerHTML = `
             <img src="${product.image}" alt="${product.name}">
+
             <h3>${product.name}</h3>
-            <p class="price">₹${product.price}</p>
+
+            <p>₹${product.price}</p>
+
             <button class="add-btn">Add to Cart</button>
-            <button class="remove-btn">Remove from Wishlist</button>
+
+            <button class="wishlist-remove-btn">Remove</button>
         `;
 
-        card.querySelector(".add-btn").addEventListener("click", () => {
+        div.querySelector(".add-btn").addEventListener("click", () => {
             addToCart(product.id);
         });
 
-        card.querySelector(".remove-btn").addEventListener("click", () => {
-            toggleWishlist(product.id);
+        div.querySelector(".wishlist-remove-btn").addEventListener("click", () => {
+
+            wishlist = wishlist.filter(
+                item => Number(item) !== Number(id)
+            );
+
+            localStorage.setItem(
+                "shopEaseWishlist",
+                JSON.stringify(wishlist)
+            );
+
+            displayWishlist();
         });
 
-        wishlistItems.appendChild(card);
+        wishlistItems.appendChild(div);
     });
 }
+
+// OPEN WISHLIST
+
+document.getElementById("wishlistButton").addEventListener("click", () => {
+
+    document.getElementById("wishlistSection").style.display = "block";
+
+    displayWishlist();
+});
+
+// CLOSE WISHLIST
+
+document.getElementById("closeWishlist").addEventListener("click", () => {
+
+    document.getElementById("wishlistSection").style.display = "none";
+});
+
+// CLEAR WISHLIST
+
 document.getElementById("clearWishlistBtn").addEventListener("click", () => {
+
     if (wishlist.length === 0) {
         alert("Your wishlist is already empty!");
         return;
     }
 
     wishlist = [];
-    localStorage.setItem("shopEaseWishlist", JSON.stringify(wishlist));
-    updateWishlist();
+
+    localStorage.setItem(
+        "shopEaseWishlist",
+        JSON.stringify(wishlist)
+    );
+
+    displayWishlist();
 });
 
-document.getElementById("wishlistButton").addEventListener("click", () => {
-    document.getElementById("wishlistSection").style.display = "block";
-    updateWishlist();
+// ===============================
+// PRODUCT DETAILS
+// ===============================
+
+function showProductDetails(id) {
+
+    const product = products.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if (!product) return;
+
+    document.getElementById("detailImage").src = product.image;
+
+    document.getElementById("detailName").textContent = product.name;
+
+    document.getElementById("detailCategory").textContent =
+        product.category || "";
+
+    document.getElementById("detailPrice").textContent =
+        `₹${product.price}`;
+
+    document.getElementById("productDetails").style.display = "flex";
+
+    document.getElementById("detailAddToCart").onclick = () => {
+        addToCart(product.id);
+    };
+}
+
+// CLOSE DETAILS
+
+document.getElementById("closeDetails").addEventListener("click", () => {
+
+    document.getElementById("productDetails").style.display = "none";
 });
 
-document.getElementById("closeWishlist").addEventListener("click", () => {
-    document.getElementById("wishlistSection").style.display = "none";
+// ===============================
+// LOGIN AND SIGN UP
+// ===============================
+
+const authSection = document.getElementById("authSection");
+const authForm = document.getElementById("authForm");
+
+function openAuth(mode) {
+
+    authMode = mode;
+
+    const isSignup = mode === "signup";
+
+    document.getElementById("authTitle").textContent =
+        isSignup ? "Create Your Account" : "Login to ShopEase";
+
+    document.getElementById("authSubmit").textContent =
+        isSignup ? "Sign Up" : "Login";
+
+    document.getElementById("nameField").style.display =
+        isSignup ? "block" : "none";
+
+    document.getElementById("confirmPasswordField").style.display =
+        isSignup ? "block" : "none";
+
+    document.getElementById("userName").required = isSignup;
+
+    document.getElementById("confirmPassword").required = isSignup;
+
+    document.getElementById("authMessage").textContent = "";
+
+    authSection.style.display = "flex";
+}
+
+// OPEN LOGIN
+
+document.getElementById("loginButton").addEventListener("click", () => {
+    openAuth("login");
 });
 
-// Place Order
+// OPEN SIGNUP
+
+document.getElementById("signupButton").addEventListener("click", () => {
+    openAuth("signup");
+});
+
+// CLOSE AUTH
+
+document.getElementById("closeAuth").addEventListener("click", () => {
+    authSection.style.display = "none";
+});
+
+// SWITCH LOGIN AND SIGNUP
+
+document.getElementById("switchAuth").addEventListener("click", () => {
+
+    openAuth(authMode === "login" ? "signup" : "login");
+});
+
+// SHOW / HIDE PASSWORD
+
+document.getElementById("togglePassword").addEventListener("click", () => {
+
+    const password = document.getElementById("userPassword");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+
+        document.getElementById("togglePassword").textContent =
+            "Hide Password";
+
+    } else {
+
+        password.type = "password";
+
+        document.getElementById("togglePassword").textContent =
+            "👁 Show Password";
+    }
+});
+
+// AUTH FORM
+
+authForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const password = document.getElementById("userPassword").value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    if (authMode === "signup" && password !== confirmPassword) {
+
+        document.getElementById("authMessage").textContent =
+            "Passwords do not match!";
+
+        return;
+    }
+
+    const message = authMode === "signup"
+        ? "Signup demo successful!"
+        : "Login demo successful!";
+
+    document.getElementById("authMessage").textContent = message;
+
+    alert(message);
+
+    authForm.reset();
+
+    authSection.style.display = "none";
+});
+
+// ===============================
+// CHECKOUT / PLACE ORDER
+// ===============================
+
 document.getElementById("checkoutBtn").addEventListener("click", async () => {
+
     if (cart.length === 0) {
         alert("Your cart is empty!");
         return;
@@ -558,23 +649,32 @@ document.getElementById("checkoutBtn").addEventListener("click", async () => {
     }));
 
     try {
-        const response = await fetch(
-            "https://shopeasyy-backend.onrender.com/api/orders",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    items: orderItems
-                })
-            }
-        );
 
-        const data = await response.json();
+        const response = await fetch(`${API_URL}/api/orders`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                items: orderItems
+            })
+        });
+
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            throw new Error("Invalid response from backend.");
+        }
 
         if (!response.ok) {
-            throw new Error(data.message || "Order failed.");
+            throw new Error(data.message || "Order placement failed.");
         }
 
         alert(
@@ -585,101 +685,230 @@ document.getElementById("checkoutBtn").addEventListener("click", async () => {
         );
 
         cart = [];
+
         updateCart();
 
         document.getElementById("cartSection").style.display = "none";
 
     } catch (error) {
+
         alert("Unable to place order: " + error.message);
-        console.error(error);
+
+        console.error("Order Error:", error);
     }
 });
 
-// Login and Signup demo
-let isSignup = false;
+// ===============================
+// MY ORDERS
+// ===============================
 
-const authSection = document.getElementById("authSection");
-const authForm = document.getElementById("authForm");
-const togglePassword = document.getElementById("togglePassword");
-const userPassword = document.getElementById("userPassword");
+document.getElementById("ordersButton").addEventListener("click", () => {
 
-togglePassword.addEventListener("click", () => {
-    if (userPassword.type === "password") {
-        userPassword.type = "text";
-       togglePassword.textContent = "🙈 Hide Password";
-    } else {
-        userPassword.type = "password";
-        togglePassword.textContent = "👁 Show Password";
-    }
+    document.getElementById("ordersSection").style.display = "block";
+
+    loadOrders();
 });
 
-function openAuth(signup) {
-    isSignup = signup;
+// CLOSE ORDERS
 
-    authSection.style.display = "flex";
+document.getElementById("closeOrders").addEventListener("click", () => {
 
-    document.getElementById("authTitle").textContent =
-        signup ? "Create Account" : "Login to ShopEasy";
+    document.getElementById("ordersSection").style.display = "none";
+});
 
-    document.getElementById("authSubmit").textContent =
-        signup ? "Sign Up" : "Login";
+// ===============================
+// LOAD ORDERS
+// ===============================
 
-    document.getElementById("nameField").style.display =
-        signup ? "block" : "none";
+async function loadOrders() {
 
-    document.getElementById("confirmPasswordField").required = signup;
+    const ordersList = document.getElementById("ordersList");
 
-    document.getElementById("userName").required = signup;
+    ordersList.innerHTML = "<p>Loading orders...</p>";
 
-    document.getElementById("switchAuth").innerHTML =
-        signup
-        ? 'Already have an account? <span>Login</span>'
-        : 'Don\'t have an account? <span>Sign Up</span>';
+    try {
 
-    document.getElementById("authMessage").textContent = "";
-    authForm.reset();
+        const response = await fetch(`${API_URL}/api/orders`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load orders.");
+        }
+
+        const orders = await response.json();
+
+        if (!Array.isArray(orders) || orders.length === 0) {
+
+            ordersList.innerHTML = "<p>No orders found!</p>";
+
+            return;
+        }
+
+        ordersList.innerHTML = "";
+
+        orders.forEach(order => {
+
+            const orderCard = document.createElement("div");
+
+            orderCard.className = "order-card";
+
+            orderCard.innerHTML = `
+                <h3>Order #${order.orderId}</h3>
+
+                <button class="view-order-btn">View Details</button>
+
+                <p>
+                    <strong>Date:</strong>
+                    ${new Date(order.orderDate).toLocaleString()}
+                </p>
+
+                <p class="order-status">
+                    <strong>Order Status:</strong>
+                    <span>${order.status}</span>
+                </p>
+
+                <div class="order-products"></div>
+
+                <h4>Total: ₹${order.total}</h4>
+
+                <label>Update Status:</label>
+
+                <select class="status-select">
+                    <option value="Processing">Processing</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Delivered">Delivered</option>
+                </select>
+
+                <button class="update-status-btn">
+                    Update Status
+                </button>
+            `;
+
+            // ORDER PRODUCTS
+
+            const productsContainer =
+                orderCard.querySelector(".order-products");
+
+            order.items.forEach(item => {
+
+                const productRow = document.createElement("p");
+
+                productRow.textContent =
+                    `${item.name} × ${item.quantity} — ₹${item.price * item.quantity}`;
+
+                productsContainer.appendChild(productRow);
+            });
+
+            // SET CURRENT STATUS
+
+            const statusSelect =
+                orderCard.querySelector(".status-select");
+
+            statusSelect.value = order.status;
+
+            // VIEW DETAILS
+
+            orderCard.querySelector(".view-order-btn").addEventListener("click", async () => {
+
+                try {
+
+                    const response = await fetch(
+                        `${API_URL}/api/orders/${order.orderId}`
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Order details not found.");
+                    }
+
+                    const data = await response.json();
+
+                    const details = data.items.map(item =>
+                        `${item.name} × ${item.quantity} = ₹${item.price * item.quantity}`
+                    ).join("\n");
+
+                    alert(
+                        `Order #${data.orderId}\n\n` +
+                        `Products:\n${details}\n\n` +
+                        `Total: ₹${data.total}\n` +
+                        `Status: ${data.status}\n` +
+                        `Date: ${new Date(data.orderDate).toLocaleString()}`
+                    );
+
+                } catch (error) {
+
+                    alert(error.message);
+
+                }
+            });
+
+            // UPDATE ORDER STATUS
+
+            orderCard.querySelector(".update-status-btn").addEventListener("click", async () => {
+
+                try {
+
+                    const response = await fetch(
+                        `${API_URL}/api/orders/${order.orderId}/status`,
+                        {
+                            method: "PATCH",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                status: statusSelect.value
+                            })
+                        }
+                    );
+
+                    const responseText = await response.text();
+
+                    let data;
+
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch {
+                        console.error("Backend response:", responseText);
+
+                        throw new Error(
+                            `Invalid backend response. HTTP ${response.status}`
+                        );
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(data.message || "Status update failed.");
+                    }
+
+                    alert(data.message);
+
+                    loadOrders();
+
+                } catch (error) {
+
+                    alert(error.message);
+
+                    console.error("Status Update Error:", error);
+                }
+            });
+
+            ordersList.appendChild(orderCard);
+        });
+
+    } catch (error) {
+
+        ordersList.innerHTML =
+            "<p>Unable to load orders. Please try again.</p>";
+
+        console.error("Orders Error:", error);
+    }
 }
 
-document.getElementById("loginButton").addEventListener("click", () => openAuth(false));
-document.getElementById("signupButton").addEventListener("click", () => openAuth(true));
+// ===============================
+// INITIALIZE WEBSITE
+// ===============================
 
-document.getElementById("closeAuth").addEventListener("click", () => {
-    authSection.style.display = "none";
-});
-
-document.getElementById("switchAuth").addEventListener("click", () => {
-    openAuth(!isSignup);
-});
-
-authForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("userEmail").value.trim();
-    const password = document.getElementById("userPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-    const name = document.getElementById("userName").value.trim();
-
-    const message = document.getElementById("authMessage");
-
-    if (isSignup) {
-        if (!name) {
-            message.textContent = "Please enter your name.";
-            return;
-        }
-        if (password != confirmPassword) {
-            message.textContent = "Passwords do not match!";
-            return;
-        }
-
-        message.textContent =
-            "Signup form completed! Backend registration will be added next.";
-    } else {
-        message.textContent =
-            "Login form completed! Backend authentication will be added next.";
-    }
-});
-
-// Initial loading
 updateCart();
-updateWishlist();
+
+displayWishlist();
+
 loadProducts();
