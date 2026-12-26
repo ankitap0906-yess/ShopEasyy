@@ -574,7 +574,7 @@ margin: 5px 0 12px;
     cursor: pointer;
 }
 .password-toggle {
-    background: linear-gradient(135deg, #ff8c42, #ff5722);
+    background: #D99A63;
     color: white;
     border: none;
     padding: 9px 18px;
@@ -588,7 +588,6 @@ margin: 5px 0 12px;
 }
 
 .password-toggle:hover {
-    background: linear-gradient(135deg, #ff5722, #e64a19);
+    background: #C7834D;
     transform: translateY(-2px);
-    box-shadow: 0 5px 12px rgba(255, 87, 34, 0.35);
 }
