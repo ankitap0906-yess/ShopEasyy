@@ -790,3 +790,57 @@ footer p {
         border: none;
     }
 }
+/* My Orders */
+.orders-button {
+    background: #ff9f43;
+    color: #172337;
+    border: none;
+    padding: 13px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.order-card {
+    background: #ffffff;
+    padding: 18px;
+    margin: 15px 0;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.order-card h3 {
+    color: #172337;
+    margin-bottom: 12px;
+}
+
+.order-card p {
+    margin: 8px 0;
+}
+
+.order-card h4 {
+    color: #ff8c00;
+    margin-top: 12px;
+}
+
+.order-products {
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    padding: 8px 0;
+}
+/* View Order Details Button */
+.view-order-btn {
+    background: #ff9f43;
+    color: #172337;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.view-order-btn:hover {
+    background: #ff8c00;
+}

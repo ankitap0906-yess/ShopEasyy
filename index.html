@@ -25,10 +25,14 @@
         </button>
 
         <button class="wishlist-button" id="wishlistButton">
-        ❤️ Wishlist (<span id="wishlistCount">0</span>)
+        ❤️ Wishlist (<span id="wishlistCount">0</span>
         </button>
         <button class="cart-button" id="cartButton">
             🛒 Cart (<span id="cartCount">0</span>)
+        </button>
+        <button class="orders-button"
+            id="ordersButton">
+            My Orders
         </button>
     </header>
 
@@ -171,6 +175,17 @@
 
 </section>
 
+<section id="ordersSection" class="cart-section" style="display: none;">
+
+    <button id="closeOrders" class="close-btn">✖</button>
+
+    <h2>📦 My Orders</h2>
+
+    <div id="ordersList">
+        <p>Loading your orders...</p>
+    </div>
+
+</section>
     <footer>
         <h2>ShopEaseyy</h2>
         <p>Your favourite shopping destination.</p>

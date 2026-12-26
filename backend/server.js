@@ -228,7 +228,7 @@ app.post("/api/orders", (req, res) => {
         orderId: nextOrderId++,
         items: orderItems,
         total: total,
-        status: "Confirmed",
+        status: "Processing",
         orderDate: new Date().toISOString()
     };
 

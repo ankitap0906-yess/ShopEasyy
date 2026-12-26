@@ -235,16 +235,6 @@ function updateCart() {
     localStorage.setItem("shopEaseCart", JSON.stringify(cart));
     return;
 }
-document.getElementById("clearCartBtn").addEventListener("click", () => {
-    if (cart.length === 0) {
-        alert("Your cart is already empty!");
-        return;
-    }
-
-    cart = [];
-    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
-    updateCart();
-});
 
     cart.forEach(item => {
         total += item.price * item.quantity;
@@ -279,6 +269,17 @@ document.getElementById("clearCartBtn").addEventListener("click", () => {
 
     localStorage.setItem("shopEaseCart", JSON.stringify(cart));
 }
+// Clear Cart
+document.getElementById("clearCartBtn").addEventListener("click", () => {
+    if (cart.length === 0) {
+        alert("Your cart is already empty!");
+        return;
+    }
+
+    cart = [];
+    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
+    updateCart();
+});
 
 // Search products
 function searchProducts() {
@@ -314,6 +315,109 @@ document.getElementById("cartButton").addEventListener("click", () => {
 document.getElementById("closeCart").addEventListener("click", () => {
     document.getElementById("cartSection").style.display = "none";
 });
+// My Orders
+document.getElementById("ordersButton").addEventListener("click", () => {
+    document.getElementById("ordersSection").style.display = "block";
+    loadOrders();
+});
+
+document.getElementById("closeOrders").addEventListener("click", () => {
+    document.getElementById("ordersSection").style.display = "none";
+});
+
+// Load orders from backend
+async function loadOrders() {
+    const ordersList = document.getElementById("ordersList");
+
+    ordersList.innerHTML = "<p>Loading orders...</p>";
+
+    try {
+        const response = await fetch(
+            "https://shopeasyy-backend.onrender.com/api/orders"
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load orders.");
+        }
+
+        const orders = await response.json();
+
+        if (orders.length === 0) {
+            ordersList.innerHTML = "<p>You have no orders yet!</p>";
+            return;
+        }
+
+        ordersList.innerHTML = "";
+
+        orders.forEach(order => {
+            const orderCard = document.createElement("div");
+            orderCard.className = "order-card";
+
+            const orderDate = new Date(order.orderDate).toLocaleString();
+
+            orderCard.innerHTML = `
+                <h3>Order #${order.orderId}</h3>
+            <button class="view-order-btn" data-id="${order.orderId}">
+            View Details
+            </button>
+                <p><strong>Date:</strong> ${orderDate}</p>
+                <p><strong>Status:</strong> ${order.status}</p>
+                <div class="order-products"></div>
+                <h4>Total: ₹${order.total}</h4>
+            `;
+// View individual order details
+const viewButton = orderCard.querySelector(".view-order-btn");
+
+viewButton.addEventListener("click", async () => {
+    try {
+        const response = await fetch(
+            `https://shopeasyy-backend.onrender.com/api/orders/${order.orderId}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Order details not found.");
+        }
+
+        const data = await response.json();
+
+        const details = data.items.map(item =>
+            `${item.name} × ${item.quantity} = ₹${item.price * item.quantity}`
+        ).join("\n");
+
+        alert(
+            `Order #${data.orderId}\n\n` +
+            `Products:\n${details}\n\n` +
+            `Total: ₹${data.total}\n` +
+            `Status: ${data.status}\n` +
+            `Date: ${new Date(data.orderDate).toLocaleString()}`
+        );
+
+         } catch (error) {
+        alert(error.message);
+         }
+        });
+            const productsContainer =
+                orderCard.querySelector(".order-products");
+
+            order.items.forEach(item => {
+                const productRow = document.createElement("p");
+
+                productRow.textContent =
+                    `${item.name} × ${item.quantity} — ₹${item.price * item.quantity}`;
+
+                productsContainer.appendChild(productRow);
+            });
+
+            ordersList.appendChild(orderCard);
+        });
+
+    } catch (error) {
+        ordersList.innerHTML =
+            "<p>Unable to load orders. Please try again.</p>";
+
+        console.error(error);
+    }
+}
 
 // Wishlist
 function toggleWishlist(id) {
@@ -386,12 +490,53 @@ document.getElementById("closeWishlist").addEventListener("click", () => {
     document.getElementById("wishlistSection").style.display = "none";
 });
 
-// Checkout demo
-document.getElementById("checkoutBtn").addEventListener("click", () => {
+// Place Order
+document.getElementById("checkoutBtn").addEventListener("click", async () => {
     if (cart.length === 0) {
         alert("Your cart is empty!");
-    } else {
-        alert("Your cart is ready! Checkout functionality will be added next.");
+        return;
+    }
+
+    const orderItems = cart.map(item => ({
+        id: item.id,
+        quantity: item.quantity
+    }));
+
+    try {
+        const response = await fetch(
+            "https://shopeasyy-backend.onrender.com/api/orders",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    items: orderItems
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Order failed.");
+        }
+
+        alert(
+            "Order placed successfully!\n" +
+            "Order ID: " + data.order.orderId +
+            "\nTotal: ₹" + data.order.total +
+            "\nStatus: " + data.order.status
+        );
+
+        cart = [];
+        updateCart();
+
+        document.getElementById("cartSection").style.display = "none";
+
+    } catch (error) {
+        alert("Unable to place order: " + error.message);
+        console.error(error);
     }
 });
 
