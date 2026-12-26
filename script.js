@@ -366,6 +366,16 @@ function updateWishlist() {
         wishlistItems.appendChild(card);
     });
 }
+document.getElementById("clearWishlistBtn").addEventListener("click", () => {
+    if (wishlist.length === 0) {
+        alert("Your wishlist is already empty!");
+        return;
+    }
+
+    wishlist = [];
+    localStorage.setItem("shopEaseWishlist", JSON.stringify(wishlist));
+    updateWishlist();
+});
 
 document.getElementById("wishlistButton").addEventListener("click", () => {
     document.getElementById("wishlistSection").style.display = "block";
