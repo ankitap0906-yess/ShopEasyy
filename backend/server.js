@@ -7,7 +7,9 @@ const PORT = process.env.PORT || 5001;
 app.use(cors());
 app.use(express.json());
 
-// ShopEasyy Products
+let orders =[];
+let nextOrderId = 1;
+
 const products = [
     {
         id: 1,
@@ -184,6 +186,78 @@ app.get("/api/products/:id", (req, res) => {
     }
 
     res.json(product);
+});
+// Place a new order
+app.post("/api/orders", (req, res) => {
+    const { items } = req.body;
+
+    if (!Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({
+            message: "Your order must contain at least one product."
+        });
+    }
+
+    let orderItems = [];
+    let total = 0;
+
+    for (const item of items) {
+        const product = products.find(
+            p => p.id === Number(item.id)
+        );
+
+        const quantity = Number(item.quantity);
+
+        if (!product || !Number.isInteger(quantity) ||
+            quantity < 1 || quantity > 100) {
+            return res.status(400).json({
+                message: "Invalid product or quantity."
+            });
+        }
+
+        orderItems.push({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            quantity: quantity
+        });
+
+        total += product.price * quantity;
+    }
+
+    const newOrder = {
+        orderId: nextOrderId++,
+        items: orderItems,
+        total: total,
+        status: "Confirmed",
+        orderDate: new Date().toISOString()
+    };
+
+    orders.push(newOrder);
+
+    res.status(201).json({
+        message: "Order placed successfully!",
+        order: newOrder
+    });
+});
+
+// Get all orders
+app.get("/api/orders", (req, res) => {
+    res.json(orders);
+});
+
+// Get order by ID
+app.get("/api/orders/:id", (req, res) => {
+    const order = orders.find(
+        item => item.orderId === Number(req.params.id)
+    );
+
+    if (!order) {
+        return res.status(404).json({
+            message: "Order not found."
+        });
+    }
+
+    res.json(order);
 });
 
 // Health check
