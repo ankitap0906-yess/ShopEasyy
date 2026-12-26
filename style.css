@@ -677,26 +677,6 @@ footer p {
         min-width: 0;
     }
 
-    @media (max-width: 550px) {
-    header {
-        gap: 8px;
-        padding: 12px 4%;
-    }
-
-    .auth-button,
-    .signup-button,
-    .wishlist-btn,
-    #cartButton {
-        padding: 6px 8px;
-        font-size: 11px;
-        margin: 2px;
-        white-space: nowrap;
-    }
-
-    .search-box {
-        width: 100%;
-    }
-}
 }
     nav {
         padding: 12px 5%;
@@ -779,15 +759,23 @@ footer p {
     flex-wrap: wrap;
 }
 
-.auth-button,
-.signup-button,
-.wishlist-btn,
-#cartButton {
-    width: auto;
-    flex: 1;
-    min-width: 0;
-    padding: 8px 3px;
-    margin: 2px;
-    font-size: 11px;
-    white-space: nowrap;
+@media (max-width: 550px) {
+    header {
+        gap: 8px;
+        padding: 12px 4%;
+    }
+
+    .auth-button,
+    .signup-button,
+    .wishlist-btn,
+    #cartButton {
+        padding: 6px 8px;
+        font-size: 11px;
+        margin: 2px;
+        white-space: nowrap;
+    }
+
+    .search-box {
+        width: 100%;
+    }
 }
