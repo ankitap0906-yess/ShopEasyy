@@ -366,6 +366,18 @@ let isSignup = false;
 
 const authSection = document.getElementById("authSection");
 const authForm = document.getElementById("authForm");
+const togglePassword = document.getElementById("togglePassword");
+const userPassword = document.getElementById("userPassword");
+
+togglePassword.addEventListener("click", () => {
+    if (userPassword.type === "password") {
+        userPassword.type = "text";
+        togglePassword.textContent = "Hide Password";
+    } else {
+        userPassword.type = "password";
+        togglePassword.textContent = "Show Password";
+    }
+});
 
 function openAuth(signup) {
     isSignup = signup;
@@ -380,6 +392,8 @@ function openAuth(signup) {
 
     document.getElementById("nameField").style.display =
         signup ? "block" : "none";
+
+    document.getElementById("confirmPasswordField").required = signup;
 
     document.getElementById("userName").required = signup;
 
@@ -408,6 +422,7 @@ authForm.addEventListener("submit", function(event) {
 
     const email = document.getElementById("userEmail").value.trim();
     const password = document.getElementById("userPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
     const name = document.getElementById("userName").value.trim();
 
     const message = document.getElementById("authMessage");
@@ -415,6 +430,10 @@ authForm.addEventListener("submit", function(event) {
     if (isSignup) {
         if (!name) {
             message.textContent = "Please enter your name.";
+            return;
+        }
+        if (password != confirmPassword) {
+            message.textContent = "Passwords do not match!";
             return;
         }
 

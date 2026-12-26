@@ -118,7 +118,8 @@
             <div id="nameField" style="display: none;">
                 <label>Full Name</label>
                 <input type="text" id="userName"
-                    placeholder="Enter your name">
+                    placeholder="Enter your name"
+                    minlength="2">
             </div>
 
             <label>Email Address</label>
@@ -127,8 +128,23 @@
 
             <label>Password</label>
             <input type="password" id="userPassword"
-                placeholder="Enter your password" required>
+                placeholder="Enter your password" 
+                minlength="8" required>
 
+            <button type="button"
+                id="togglePassword">
+                Show Password 
+            </button>
+            <div id="confirmPasswordField" style="display: none;">
+    <label>Confirm Password</label>
+    <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Confirm your password"
+    >
+    </div>
+
+           
             <button type="submit" class="auth-submit" id="authSubmit">
                 Login
             </button>
