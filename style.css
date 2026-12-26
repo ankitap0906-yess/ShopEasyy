@@ -678,15 +678,25 @@ footer p {
     }
 
     @media (max-width: 550px) {
+    header {
+        gap: 8px;
+        padding: 12px 4%;
+    }
+
     .auth-button,
     .signup-button,
     .wishlist-btn,
     #cartButton {
-        padding: 7px 9px;
-        font-size: 12px;
-        margin: 3px;
-        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 11px;
+        margin: 2px;
+        white-space: nowrap;
     }
+
+    .search-box {
+        width: 100%;
+    }
+}
 }
     nav {
         padding: 12px 5%;
@@ -764,4 +774,3 @@ footer p {
     footer {
         padding: 25px 15px;
     }
-}
