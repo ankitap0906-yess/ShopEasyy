@@ -361,7 +361,10 @@ async function loadOrders() {
             View Details
             </button>
                 <p><strong>Date:</strong> ${orderDate}</p>
-                <p><strong>Status:</strong> ${order.status}</p>
+                <p class="order-status">
+            <strong>Order Status:</strong>
+            <span>${order.status}</span>
+            </p>
                 <div class="order-products"></div>
                 <h4>Total: ₹${order.total}</h4>
             `;
