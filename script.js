@@ -754,8 +754,7 @@ async function loadOrders() {
             orderCard.innerHTML = `
                 <h3>Order #${order.orderId}</h3>
 
-                <button class="view-order-btn">View Details</button>
-
+        
                 <p>
                     <strong>Date:</strong>
                     ${new Date(order.orderDate).toLocaleString()}
@@ -805,40 +804,7 @@ async function loadOrders() {
 
             statusSelect.value = order.status;
 
-            // VIEW DETAILS
-
-            orderCard.querySelector(".view-order-btn").addEventListener("click", async () => {
-
-                try {
-
-                    const response = await fetch(
-                        `${API_URL}/api/orders/${order.orderId}`
-                    );
-
-                    if (!response.ok) {
-                        throw new Error("Order details not found.");
-                    }
-
-                    const data = await response.json();
-
-                    const details = data.items.map(item =>
-                        `${item.name} × ${item.quantity} = ₹${item.price * item.quantity}`
-                    ).join("\n");
-
-                    alert(
-                        `Order #${data.orderId}\n\n` +
-                        `Products:\n${details}\n\n` +
-                        `Total: ₹${data.total}\n` +
-                        `Status: ${data.status}\n` +
-                        `Date: ${new Date(data.orderDate).toLocaleString()}`
-                    );
-
-                } catch (error) {
-
-                    alert(error.message);
-
-                }
-            });
+        
 
             // UPDATE ORDER STATUS
 
