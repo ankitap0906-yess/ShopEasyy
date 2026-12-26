@@ -355,19 +355,35 @@ async function loadOrders() {
 
             const orderDate = new Date(order.orderDate).toLocaleString();
 
-            orderCard.innerHTML = `
-                <h3>Order #${order.orderId}</h3>
-            <button class="view-order-btn" data-id="${order.orderId}">
-            View Details
-            </button>
-                <p><strong>Date:</strong> ${orderDate}</p>
-                <p class="order-status">
-            <strong>Order Status:</strong>
-            <span>${order.status}</span>
-            </p>
-                <div class="order-products"></div>
-                <h4>Total: ₹${order.total}</h4>
-            `;
+           orderCard.innerHTML = `
+    <h3>Order #${order.orderId}</h3>
+
+    <button class="view-order-btn" data-id="${order.orderId}">
+        View Details
+    </button>
+
+    <p><strong>Date:</strong> ${orderDate}</p>
+
+    <p class="order-status">
+        <strong>Order Status:</strong>
+        <span>${order.status}</span>
+    </p>
+
+    <div class="order-products"></div>
+
+    <h4>Total: ₹${order.total}</h4>
+
+    <label>Update Status:</label>
+    <select class="status-select">
+        <option value="Processing">Processing</option>
+        <option value="Shipped">Shipped</option>
+        <option value="Delivered">Delivered</option>
+    </select>
+
+    <button class="update-status-btn">
+        Update Status
+    </button>
+`;
 // View individual order details
 const viewButton = orderCard.querySelector(".view-order-btn");
 
@@ -401,6 +417,42 @@ viewButton.addEventListener("click", async () => {
         });
             const productsContainer =
                 orderCard.querySelector(".order-products");
+                // Update Order Status
+const statusSelect = orderCard.querySelector(".status-select");
+const updateStatusBtn = orderCard.querySelector(".update-status-btn");
+
+// Show current status
+statusSelect.value = order.status;
+
+updateStatusBtn.addEventListener("click", async () => {
+    try {
+        const response = await fetch(
+            `https://shopeasyy-backend.onrender.com/api/orders/${order.orderId}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: statusSelect.value
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Status update failed.");
+        }
+
+        alert("Order status updated successfully!");
+
+        loadOrders();
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
 
             order.items.forEach(item => {
                 const productRow = document.createElement("p");
