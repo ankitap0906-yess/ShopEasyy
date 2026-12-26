@@ -383,8 +383,6 @@ main {
     cursor: pointer;
 }
 
-/* EMPTY CART */
-
 .empty-cart {
     text-align: center;
     padding: 30px 15px;
@@ -397,8 +395,6 @@ main {
     line-height: 1.8;
     font-weight: 500;
 }
-
-/* CLEAR CART AND WISHLIST */
 
 .clear-cart-btn {
     background: #ff8c00;
@@ -539,8 +535,6 @@ main {
     text-align: center;
 }
 
-/* SHOW / HIDE PASSWORD */
-
 .password-toggle {
     background: #D99A63;
     color: white;
@@ -656,28 +650,55 @@ footer p {
 
 @media (max-width: 550px) {
 
+    /* Header layout */
     header {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 15px 5%;
-        gap: 12px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 14px 4%;
+        align-items: center;
     }
 
+    /* Logo takes full row */
     .logo {
+        grid-column: 1 / -1;
         text-align: center;
         font-size: 25px;
     }
 
+    /* Search takes full row */
     .search-box {
-        max-width: none;
+        grid-column: 1 / -1;
         width: 100%;
+        max-width: none;
+        min-width: 0;
     }
 
     .search-box input {
         min-width: 0;
+        padding: 11px;
     }
 
-}
+    .search-box button {
+        padding: 0 12px;
+        font-size: 12px;
+    }
+
+    /* Four buttons in ONE row */
+    .auth-button,
+    .signup-button,
+    .wishlist-button,
+    .cart-button {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 2px;
+        margin: 0;
+        font-size: 11px;
+        white-space: nowrap;
+        border-radius: 5px;
+    }
+
+    /* Navigation */
     nav {
         padding: 12px 5%;
         gap: 8px;
@@ -688,6 +709,7 @@ footer p {
         font-size: 13px;
     }
 
+    /* Hero */
     .hero {
         margin: 15px 4%;
         padding: 35px 20px;
@@ -697,6 +719,7 @@ footer p {
         font-size: 28px;
     }
 
+    /* Products */
     main {
         padding: 20px 4%;
     }
@@ -728,6 +751,7 @@ footer p {
         font-size: 14px;
     }
 
+    /* Sorting */
     .sorting-box {
         justify-content: flex-start;
         margin: 15px 0;
@@ -737,12 +761,14 @@ footer p {
         width: 100%;
     }
 
+    /* Cart and Wishlist */
     .cart-section,
     .wishlist-section {
         width: 100%;
         padding: 18px;
     }
 
+    /* Login and Signup popup */
     .auth-box {
         padding: 22px;
     }
@@ -751,31 +777,8 @@ footer p {
         padding: 20px;
     }
 
+    /* Footer */
     footer {
         padding: 25px 15px;
-    }
-    header {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-@media (max-width: 550px) {
-    header {
-        gap: 8px;
-        padding: 12px 4%;
-    }
-
-    .auth-button,
-    .signup-button,
-    .wishlist-btn,
-    #cartButton {
-        padding: 6px 8px;
-        font-size: 11px;
-        margin: 2px;
-        white-space: nowrap;
-    }
-
-    .search-box {
-        width: 100%;
     }
 }
