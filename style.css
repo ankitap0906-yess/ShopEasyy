@@ -928,3 +928,36 @@ footer p {
 .product-card .details-btn:hover {
     background: #1558c0;
 }
+.product-card .wishlist-btn {
+    color: white;
+    transition: 0.3s ease;
+}
+
+.product-card .wishlist-btn.active {
+    background: #ffe5e5;
+    color: red;
+    border: 1px solid red;
+}
+.product-card .wishlist-btn.active {
+    background: #ffe5e5;
+    color: red;
+    border: 1px solid red;
+}
+
+.product-card .wishlist-btn {
+    transition: 0.3s ease;
+}
+.product-card .wishlist-btn.active {
+    background-color: #ffe5e5 !important;
+    color: #ff0000 !important;
+    border: 1px solid #ff0000 !important;
+}
+
+.product-card .wishlist-btn.active::first-letter {
+    color: #ff0000;
+}
+.product-card .add-btn.active {
+    background: #ff9900 !important;
+    color: white !important;
+    border: 2px solid #ff9900 !important;
+}

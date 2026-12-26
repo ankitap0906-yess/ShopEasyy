@@ -122,20 +122,29 @@ function displayProducts() {
                 (${product.reviews || 0} reviews)
             </div>
 
-            <button class="add-btn">Add to Cart</button>
+            <button class="add-btn ${cart.some(item => Number(item.id) === Number(product.id)) ? 'active' : ''}">
+        Add to Cart
+        </button>
 
-            <button class="wishlist-btn">♡ Wishlist</button>
+            <button class="wishlist-btn ${wishlist.some(item => Number(item) === Number(product.id)) ? 'active' : ''}">
+             &#9829; Wishlist
+            </button>
 
             <button class="details-btn">View Details</button>
         `;
 
-        card.querySelector(".add-btn").addEventListener("click", () => {
-            addToCart(product.id);
-        });
+        card.querySelector(".add-btn").addEventListener("click", (event) => {
+    addToCart(product.id);
+    event.currentTarget.classList.add("active");
+});
 
-        card.querySelector(".wishlist-btn").addEventListener("click", () => {
-            addToWishlist(product.id);
-        });
+        card.querySelector(".wishlist-btn").addEventListener("click", (event) => {
+    addToWishlist(product.id);
+
+    if (wishlist.some(item => Number(item) === Number(product.id))) {
+        event.currentTarget.classList.add("active");
+    }
+});
 
         card.querySelector(".details-btn").addEventListener("click", () => {
             showProductDetails(product.id);
@@ -226,6 +235,7 @@ function addToCart(id) {
     }
 
     updateCart();
+    displayProducts();
 
     alert("Product added to cart!");
 }
@@ -420,9 +430,9 @@ function displayWishlist() {
             <h3>${product.name}</h3>
 
             <p>₹${product.price}</p>
-
-            <button class="add-btn">Add to Cart</button>
-
+            <button class="add-btn ${cart.some(item => Number(item.id) === Number(product.id)) ? 'active' : ''}">
+              Add to Cart
+            </button>
             <button class="wishlist-remove-btn">Remove</button>
         `;
 
@@ -753,7 +763,7 @@ async function loadOrders() {
 
             orderCard.innerHTML = `
                 <h3>Order #${order.orderId}</h3>
-
+                <button class="view-order-btn">View Details</button>
         
                 <p>
                     <strong>Date:</strong>
@@ -803,7 +813,36 @@ async function loadOrders() {
                 orderCard.querySelector(".status-select");
 
             statusSelect.value = order.status;
+// VIEW DETAILS
 
+orderCard.querySelector(".view-order-btn").addEventListener("click", async () => {
+    try {
+        const response = await fetch(
+            `${API_URL}/api/orders/${order.orderId}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Order details not found.");
+        }
+
+        const data = await response.json();
+
+        const details = data.items.map(item =>
+            `${item.name} × ${item.quantity} = ₹${item.price * item.quantity}`
+        ).join("\n");
+
+        alert(
+            `Order #${data.orderId}\n\n` +
+            `Products:\n${details}\n\n` +
+            `Total: ₹${data.total}\n` +
+            `Status: ${data.status}\n` +
+            `Date: ${new Date(data.orderDate).toLocaleString()}`
+        );
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
         
 
             // UPDATE ORDER STATUS
