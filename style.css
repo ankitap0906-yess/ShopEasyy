@@ -960,4 +960,207 @@ footer p {
     background: #ff9900 !important;
     color: white !important;
     border: 2px solid #ff9900 !important;
+}/* Shopping Cart Font Size */
+
+#cartSection .cart-heading h2 {
+    font-size: 22px;
+}
+
+#cartItems h3 {
+    font-size: 17px;
+}
+
+#cartItems p {
+    font-size: 14px;
+}
+
+#cartItems button {
+    font-size: 13px;
+    padding: 6px 10px;
+}
+
+#cartTotal {
+    font-size: 20px;
+}
+
+#checkoutBtn {
+    font-size: 15px;
+}/* Wishlist Remove Button */
+
+.wishlist-remove-btn {
+    display: block;
+    margin-top: 12px;
+    padding: 9px 20px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.wishlist-remove-btn:hover {
+    background-color: #b02a37;
+}
+
+/* Space between Wishlist buttons */
+
+#wishlistItems .add-btn {
+    margin-bottom: 5px;
+}
+/* SHOP EASEYY HERO BANNER */
+
+.hero {
+    min-height: 380px;
+    padding: 50px 7%;
+    background: linear-gradient(120deg, #ffe1d8, #fff0e9, #ffd6df);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    overflow: hidden;
+    border-radius: 18px;
+    margin: 25px 5%;
+}
+
+.hero-content {
+    flex: 1;
+}
+
+.hero-offer {
+    display: inline-block;
+    background: #172337;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.hero .tagline {
+    color: #e76f51;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    font-size: 38px;
+    color: #172337;
+    margin: 15px 0;
+}
+
+.hero-content > p:not(.tagline) {
+    color: #555;
+    font-size: 16px;
+    margin-bottom: 22px;
+}
+
+.hero .shop-btn {
+    display: inline-block;
+    background: #f28c45;
+    color: white;
+    padding: 13px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.hero .shop-btn:hover {
+    background: #172337;
+}
+
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.hero-image img {
+    width: 100%;
+    max-width: 420px;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 18px;
+}
+
+@media (max-width: 768px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 35px 20px;
+    }
+
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    .hero-image img {
+        height: 220px;
+    }
+}
+/* ORDER TRACKING */
+
+.tracking-section {
+    background: #f8faff;
+    padding: 18px;
+    margin: 18px 0;
+    border-radius: 12px;
+    border: 1px solid #e1e8f0;
+}
+
+.tracking-section h4 {
+    color: #172337;
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.tracking-steps {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.tracking-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+}
+
+.tracking-dot {
+    display: block;
+    width: 18px;
+    height: 18px;
+    background: #d5dbe3;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    border: 3px solid #e9edf2;
+}
+
+.tracking-step.completed .tracking-dot {
+    background: #f28c45;
+    border-color: #ffddc2;
+}
+
+.tracking-step p {
+    font-size: 12px;
+    color: #777;
+    font-weight: 500;
+}
+
+.tracking-step.completed p {
+    color: #172337;
+    font-weight: bold;
+}
+
+@media (max-width: 500px) {
+    .tracking-steps {
+        gap: 3px;
+    }
+
+    .tracking-step p {
+        font-size: 10px;
+    }
 }

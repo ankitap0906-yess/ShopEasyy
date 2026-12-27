@@ -259,37 +259,39 @@ app.get("/api/orders/:id", (req, res) => {
 
     res.json(order);
 });
-// Update Order Status (Demo)
-app.patch("/api/orders/:id/status", (req, res) => {
+
+app.patch("/api/orders/:orderId/status", (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const { status } = req.body;
+
+    const validStatuses = [
+        "Processing",
+        "Shipped",
+        "Out for Delivery",
+        "Delivered"
+    ];
+
+    if (!validStatuses.includes(status)) {
+        return res.status(400).json({
+            message: "Invalid order status"
+        });
+    }
+
     const order = orders.find(
-        item => item.orderId === Number(req.params.id)
+        item => Number(item.orderId) === orderId
     );
 
     if (!order) {
         return res.status(404).json({
-            message: "Order not found."
-        });
-    }
-
-    const allowedStatuses = [
-        "Processing",
-        "Shipped",
-        "Delivered"
-    ];
-
-    const { status } = req.body;
-
-    if (!allowedStatuses.includes(status)) {
-        return res.status(400).json({
-            message: "Invalid order status."
+            message: "Order not found"
         });
     }
 
     order.status = status;
 
     res.json({
-        message: "Order status updated successfully!",
-        order: order
+        message: "Order status updated successfully",
+        order
     });
 });
 // Health check

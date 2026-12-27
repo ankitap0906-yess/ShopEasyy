@@ -130,7 +130,7 @@ function displayProducts() {
              &#9829; Wishlist
             </button>
 
-            <button class="details-btn">View Details</button>
+            
         `;
 
         card.querySelector(".add-btn").addEventListener("click", (event) => {
@@ -146,9 +146,6 @@ function displayProducts() {
     }
 });
 
-        card.querySelector(".details-btn").addEventListener("click", () => {
-            showProductDetails(product.id);
-        });
 
         card.querySelector(".product-image").addEventListener("click", () => {
             showProductDetails(product.id);
@@ -771,6 +768,23 @@ async function loadOrders() {
                 </p>
 
                 <p class="order-status">
+                <div class="tracking-section">
+                <h4>📦 Track Your Order</h4>
+
+                <div class="tracking-steps">
+              ${["Processing", "Shipped", "Out for Delivery", "Delivered"].map((step, index) => {
+            const statusSteps = ["Processing", "Shipped", "Out for Delivery", "Delivered"];
+            const currentIndex = statusSteps.indexOf(order.status);
+
+            return `
+                <div class="tracking-step ${index <= currentIndex ? 'completed' : ''}">
+                    <span class="tracking-dot"></span>
+                    <p>${step}</p>
+                </div>
+            `;
+                }).join("")}
+             </div>
+            </div>
                     <strong>Order Status:</strong>
                     <span>${order.status}</span>
                 </p>
@@ -784,6 +798,7 @@ async function loadOrders() {
                 <select class="status-select">
                     <option value="Processing">Processing</option>
                     <option value="Shipped">Shipped</option>
+                    <option value="Out for Delivery">Out for Delivery</option>
                     <option value="Delivered">Delivered</option>
                 </select>
 
