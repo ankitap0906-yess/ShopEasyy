@@ -1163,4 +1163,77 @@ footer p {
     .tracking-step p {
         font-size: 10px;
     }
+}/* MY ACCOUNT */
+
+.account-section {
+    padding: 25px;
+}
+
+.account-orders {
+    margin-top: 25px;
+}
+
+.account-orders h2,
+.recent-section h2 {
+    margin-bottom: 18px;
+}
+
+.recent-section {
+    margin-top: 35px;
+    padding: 0;
+}
+
+.account-section .cart-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}.account-button {
+    background-color: #ff9900;
+    color:black;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.account-button:hover {
+    background-color: #e68a00;
+}
+/* RECENTLY VIEWED SMALL CARDS */
+
+#recentProducts .product-card {
+    width: 180px;
+    height: 280px;
+    padding: 12px;
+}
+
+#recentProducts .product-card img {
+    width:80%;
+    height: 170px;
+    object-fit: contain;
+}
+
+#recentProducts .product-name {
+    font-size: 10x;
+}
+
+#recentProducts .price {
+    font-size: 14px;
+}
+#ordersHeading,
+#recentHeading {
+    cursor: pointer;
+}
+/* MY ACCOUNT HEADING SIZE */
+
+#ordersHeading,
+#recentHeading {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.account-section .cart-heading h2 {
+    font-size: 22px;
 }

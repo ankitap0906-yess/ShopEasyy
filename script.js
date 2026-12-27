@@ -3,6 +3,8 @@ const API_URL = "https://shopeasyy-backend.onrender.com";
 let products = [];
 let cart = JSON.parse(localStorage.getItem("shopEaseCart")) || [];
 let wishlist = JSON.parse(localStorage.getItem("shopEaseWishlist")) || [];
+let recentlyViewed =JSON.parse(localStorage.getItem("shopEaseRecentlyViewed")) || [];
+
 
 let selectedCategory = "All";
 let selectedSort = "";
@@ -34,6 +36,7 @@ async function loadProducts() {
 
         displayProducts();
         displayWishlist();
+        displayRecentlyViewed();
 
     } catch (error) {
         console.error("Product Error:", error);
@@ -147,18 +150,81 @@ function displayProducts() {
 });
 
 
+    card.querySelector(".product-image").addEventListener("click", () => {
+    addRecentlyViewed(product.id);
+    showProductDetails(product.id);
+        });
+
+card.querySelector(".product-name").addEventListener("click", () => {
+    addRecentlyViewed(product.id);
+    showProductDetails(product.id);
+    });
+    productList.appendChild(card);
+    });
+}
+// ===============================
+// RECENTLY VIEWED PRODUCTS
+// ===============================
+
+function addRecentlyViewed(id) {
+
+    recentlyViewed = recentlyViewed.filter(
+        item => Number(item) !== Number(id)
+    );
+
+    recentlyViewed.unshift(id);
+
+    recentlyViewed = recentlyViewed.slice(0, 6);
+
+    localStorage.setItem(
+        "shopEaseRecentlyViewed",
+        JSON.stringify(recentlyViewed)
+    );
+
+    displayRecentlyViewed();
+}
+
+function displayRecentlyViewed() {
+
+    const recentProducts = document.getElementById("recentProducts");
+
+    recentProducts.innerHTML = "";
+
+    recentlyViewed.forEach(id => {
+
+        const product = products.find(
+            item => Number(item.id) === Number(id)
+        );
+
+        if (!product) return;
+
+        const card = document.createElement("div");
+
+        card.className = "product-card";
+
+        card.innerHTML = `
+            <img class="product-image"
+                 src="${product.image}"
+                 alt="${product.name}">
+
+            <h3 class="product-name">${product.name}</h3>
+
+            <p class="price">₹${product.price}</p>
+        `;
+
         card.querySelector(".product-image").addEventListener("click", () => {
+            addRecentlyViewed(product.id);
             showProductDetails(product.id);
         });
 
         card.querySelector(".product-name").addEventListener("click", () => {
+            addRecentlyViewed(product.id);
             showProductDetails(product.id);
         });
 
-        productList.appendChild(card);
+        recentProducts.appendChild(card);
     });
 }
-
 // ===============================
 // SEARCH
 // ===============================
@@ -709,18 +775,53 @@ document.getElementById("checkoutBtn").addEventListener("click", async () => {
 // MY ORDERS
 // ===============================
 
-document.getElementById("ordersButton").addEventListener("click", () => {
+// OPEN MY ACCOUNT
 
-    document.getElementById("ordersSection").style.display = "block";
+document.getElementById("accountButton").addEventListener("click", () => {
+
+    document.getElementById("accountSection").style.display = "block";
 
     loadOrders();
+    displayRecentlyViewed();
 });
 
-// CLOSE ORDERS
+// CLOSE MY ACCOUNT
 
-document.getElementById("closeOrders").addEventListener("click", () => {
+document.getElementById("closeAccount").addEventListener("click", () => {
 
-    document.getElementById("ordersSection").style.display = "none";
+    document.getElementById("accountSection").style.display = "none";
+});
+
+// MY ACCOUNT ACCORDION
+
+const ordersHeading = document.getElementById("ordersHeading");
+const recentHeading = document.getElementById("recentHeading");
+
+const ordersList = document.getElementById("ordersList");
+const recentProducts = document.getElementById("recentProducts");
+
+// Initially keep both sections closed
+ordersList.style.display = "none";
+recentProducts.style.display = "none";
+
+// OPEN MY ORDERS
+ordersHeading.addEventListener("click", () => {
+
+    const isOpen = ordersList.style.display === "block";
+
+    ordersList.style.display = isOpen ? "none" : "block";
+    recentProducts.style.display = "none";
+
+});
+
+// OPEN RECENTLY VIEWED
+recentHeading.addEventListener("click", () => {
+
+    const isOpen = recentProducts.style.display === "grid";
+
+    recentProducts.style.display = isOpen ? "none" : "grid";
+    ordersList.style.display = "none";
+
 });
 
 // ===============================
