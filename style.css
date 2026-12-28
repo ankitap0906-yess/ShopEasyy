@@ -1316,8 +1316,8 @@ footer p {
     }
 
     #wishlistButton {
-        grid-column: 3;
-        grid-row: 3;
+        grid-column: 4;
+        grid-row:4;
     }
 
     #cartButton {
