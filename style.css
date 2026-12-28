@@ -1285,88 +1285,72 @@ footer p {
     flex: 1;
     min-width: 0;
 }
-@media (max-width: 600px) {
 
-    header {
-        position: relative;
-    }
-
-    .search-box {
-        width: calc(100% - 65px);
-        flex: 0 0 calc(100% - 65px);
-        position: static;
-    }
-
-    .account-button {
-        position: absolute;
-        right: 15px;
-        top: 60%;
-        transform: translateY(-50%);
-        width: 45px;
-        height: 45px;
-        min-width: 48px;
-        border-radius: 50%;
-        font-size: 0;
-        z-index: 5;
-    }
-
-}
-@media (max-width: 600px) {
-
-    header > .auth-button,
-    header > .wishlist-button,
-    header > .cart-button {
-        padding: 10px 7px;
-        font-size: 14px;
-        box-sizing: border-box;
-    }
-
-    .account-button {
-        right: 15px;
-        z-index: 10;
-    }
-
-}
 @media (max-width: 550px) {
+    header {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) 48px;
+        gap: 8px;
+        align-items: center;
+    }
 
-    /* Search occupies 3/4 of the row */
+    .logo {
+        grid-column: 1 / -1;
+    }
+
     .search-box {
-        grid-column: 1 / 4;
+        grid-column: 1 / 5;
         grid-row: 2;
         width: 100%;
+        flex: none;
     }
 
-    /* My Account circle on the right */
-    .account-button {
+    #loginButton {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    #signupButton {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    #wishlistButton {
+        grid-column: 3;
+        grid-row: 3;
+    }
+
+    #cartButton {
         grid-column: 4;
-        grid-row: 2;
-        justify-self: end;
-        width: 58px;
-        height: 58px;
+        grid-row: 3;
+    }
+
+    .auth-button,
+    .wishlist-button,
+    .cart-button {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 2px;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .account-button {
+        grid-column: 5;
+        grid-row: 2 / 4;
+        justify-self: center;
+        align-self: center;
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
         padding: 0;
         border-radius: 50%;
-        background: #ff9900;
-        color: #172337;
-        font-size: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        position: static;
+        transform: none;
     }
 
     .account-button::before {
-        content: "👤";
-        font-size: 30px;
-    }
-
-    /* Keep Login, Sign Up, Wishlist and Cart in the next row */
-    .auth-button,
-    .signup-button,
-    .wishlist-button,
-    .cart-button {
-        grid-row: 3;
-        font-size: 10px;
-        padding: 10px 2px;
-        white-space: normal;
-        text-align: center;
+        font-size: 23px;
     }
 }
+
