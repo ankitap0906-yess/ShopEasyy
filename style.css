@@ -1327,3 +1327,46 @@ footer p {
     }
 
 }
+@media (max-width: 550px) {
+
+    /* Search occupies 3/4 of the row */
+    .search-box {
+        grid-column: 1 / 4;
+        grid-row: 2;
+        width: 100%;
+    }
+
+    /* My Account circle on the right */
+    .account-button {
+        grid-column: 4;
+        grid-row: 2;
+        justify-self: end;
+        width: 58px;
+        height: 58px;
+        padding: 0;
+        border-radius: 50%;
+        background: #ff9900;
+        color: #172337;
+        font-size: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .account-button::before {
+        content: "👤";
+        font-size: 30px;
+    }
+
+    /* Keep Login, Sign Up, Wishlist and Cart in the next row */
+    .auth-button,
+    .signup-button,
+    .wishlist-button,
+    .cart-button {
+        grid-row: 3;
+        font-size: 10px;
+        padding: 10px 2px;
+        white-space: normal;
+        text-align: center;
+    }
+}
