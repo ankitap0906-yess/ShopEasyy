@@ -1285,3 +1285,29 @@ footer p {
     flex: 1;
     min-width: 0;
 }
+@media (max-width: 600px) {
+
+    header {
+        position: relative;
+    }
+
+    .search-box {
+        width: calc(100% - 65px);
+        flex: 0 0 calc(100% - 65px);
+        position: static;
+    }
+
+    .account-button {
+        position: absolute;
+        right: 15px;
+        top: 55%;
+        transform: translateY(-50%);
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 50%;
+        font-size: 0;
+        z-index: 5;
+    }
+
+}
