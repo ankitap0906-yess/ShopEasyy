@@ -1316,8 +1316,8 @@ footer p {
     }
 
     #wishlistButton {
-        grid-column: 4;
-        grid-row:4;
+        grid-column: 3;
+        grid-row:3;
     }
 
     #cartButton {
@@ -1331,7 +1331,7 @@ footer p {
         width: 100%;
         min-width: 0;
         padding: 10px 2px;
-        font-size: 10px;
+        font-size: 8px;
         white-space: nowrap;
     }
 
