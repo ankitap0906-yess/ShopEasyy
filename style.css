@@ -1237,3 +1237,51 @@ footer p {
 .account-section .cart-heading h2 {
     font-size: 22px;
 }
+/* MY ACCOUNT HEADING SIZE */
+
+#ordersHeading,
+#recentHeading {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.account-section .cart-heading h2 {
+    font-size: 22px;
+}
+/* MY ACCOUNT CIRCULAR BUTTON */
+
+.account-button {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    flex: 0 0 48px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 0;
+    background-color: #ff9900;
+    color: #172337;
+    border: none;
+    cursor: pointer;
+}
+
+.account-button::before {
+    content: "👤";
+    font-size: 23px;
+}
+
+/* SEARCH BOX */
+
+.search-box {
+    flex: 1;
+    min-width: 0;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+}
