@@ -1311,3 +1311,19 @@ footer p {
     }
 
 }
+@media (max-width: 600px) {
+
+    header > .auth-button,
+    header > .wishlist-button,
+    header > .cart-button {
+        padding: 10px 7px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .account-button {
+        right: 15px;
+        z-index: 10;
+    }
+
+}
