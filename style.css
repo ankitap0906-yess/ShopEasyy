@@ -1300,10 +1300,10 @@ footer p {
     .account-button {
         position: absolute;
         right: 15px;
-        top: 55%;
+        top: 60%;
         transform: translateY(-50%);
-        width: 48px;
-        height: 48px;
+        width: 45px;
+        height: 45px;
         min-width: 48px;
         border-radius: 50%;
         font-size: 0;
