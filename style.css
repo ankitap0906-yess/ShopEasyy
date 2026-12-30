@@ -1353,4 +1353,25 @@ footer p {
         font-size: 23px;
     }
 }
+/* LANGUAGE SELECTOR */
 
+.language-box {
+    display: flex;
+    align-items: center;
+}
+
+#languageSelect {
+    padding: 9px 10px;
+    background-color: #ffffff;
+    color: #172337;
+    border: 2px solid #ff9900;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    outline: none;
+}
+
+#languageSelect:focus {
+    border-color: #ff9f43;
+}
