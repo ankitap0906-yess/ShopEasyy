@@ -1443,3 +1443,29 @@ languageSelect.addEventListener("change", function () {
 const savedLanguage = localStorage.getItem("shopEaseLanguage") || "en";
 languageSelect.value = savedLanguage;
 changeLanguage(savedLanguage);
+// CUSTOMER SERVICE
+
+document.getElementById("customerServiceForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    document.getElementById("customerServiceMessage")
+    .textContent = "Your message has been submitted successfully!";
+
+    this.reset();
+});
+// CUSTOMER SERVICE TOGGLE
+
+document.getElementById("customerServiceHeading")
+.addEventListener("click", function() {
+
+    const content = document.getElementById("customerServiceContent");
+
+    if (content.style.display === "none") {
+        content.style.display = "block";
+    } else {
+        content.style.display = "none";
+    }
+
+});

@@ -143,7 +143,36 @@
 
         <div class="product-grid" id="recentProducts"></div>
     </div>
+<!-- CUSTOMER SERVICE -->
 
+<div class="account-support">
+
+    <h2 id="customerServiceHeading">
+        🎧 Customer Service ⌄
+    </h2>
+
+    <div id="customerServiceContent" style="display: none;">
+
+        <form id="customerServiceForm">
+
+            <input type="text" id="customerName"
+                   placeholder="Enter your name" required>
+
+            <input type="email" id="customerEmail"
+                   placeholder="Enter your email" required>
+
+            <textarea id="customerMessage"
+                      placeholder="How can we help you?" required></textarea>
+
+            <button type="submit">Send Message</button>
+
+            <p id="customerServiceMessage"></p>
+
+        </form>
+
+    </div>
+
+</div>
 </section>
     <div id="productDetails" class="details-section">
     <div class="details-box">
@@ -244,6 +273,7 @@
     </p>
 </footer>
 
+</section>
     <script src="script.js"></script>
 </body>
 </html>

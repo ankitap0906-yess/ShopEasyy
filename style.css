@@ -1375,3 +1375,48 @@ footer p {
 #languageSelect:focus {
     border-color: #ff9f43;
 }
+/* CUSTOMER SERVICE IN MY ACCOUNT */
+
+.account-support {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+.account-support h2 {
+    color: #172337;
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.account-support form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.account-support input,
+.account-support textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.account-support textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+.account-support button {
+    background: #ff9900;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+#customerServiceHeading {
+    cursor: pointer;
+}
